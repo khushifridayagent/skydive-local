@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Skydive Local · Workbench</title>
+  <title>Skydive Local · Swift pilot</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="desk.css">
   <script defer src="core.js"></script>
@@ -31,7 +31,7 @@
     <main>
       <section class="intro">
         <div>
-          <p class="overline">01 / Supervised workspace</p>
+          <p class="overline">01 / Supervised workspace · Swift pilot</p>
           <h2>What needs doing?</h2>
           <p class="sub">Work on the text or CSV below. Review every change before applying it.</p>
         </div>
@@ -100,14 +100,16 @@
         </div>
         <div class="apply-tools">
           <label for="speed">Pace</label>
-          <select id="speed">
+          <select id="speed" autocomplete="off" aria-describedby="swiftInfo">
             <option value="1500">Slow</option>
             <option value="850" selected>Steady</option>
             <option value="400">Quick</option>
+            <option id="swiftOption" value="swift" disabled>Swift · once</option>
           </select>
           <button id="approve" class="primary" disabled>Apply plan</button>
         </div>
       </section>
+      <p id="swiftInfo" role="status" hidden>Swift for this run only. Review the full preview before applying. Three to six steps share a short staging window (~0.87 s total). Choose Steady to inspect each stage slowly.</p>
       <details id="audit">
         <summary>Session log <span id="eventCount">0 events</span></summary>
         <p>Last 30 events, in memory only. No document text or command arguments.</p>

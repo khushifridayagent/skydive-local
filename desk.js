@@ -23,6 +23,25 @@
   const localVoice = Boolean(window.isSecureContext && speech && speech.prototype &&
     'processLocally' in speech.prototype && typeof speech.available === 'function');
   let pending = null;
+  const paceControl = $('speed');
+  let swiftFor = null;
+  const showPace = () => { $('swiftInfo').hidden = paceControl.value !== 'swift'; };
+  const consumeSwift = () => {
+    swiftFor = null;
+    if (!['400','850','1500'].includes(paceControl.value)) paceControl.value = '850';
+    showPace();
+  };
+  paceControl.addEventListener('change', () => {
+    swiftFor = null;
+    if (paceControl.value === 'swift') {
+      if (!pending || $('swiftOption').disabled || pending.plan.steps.length < 3 || desk.running)
+        return consumeSwift();
+      swiftFor = pending;
+    }
+    showPace();
+  });
+  window.addEventListener('pageshow', consumeSwift);
+  consumeSwift();
   let generation = 0, timer = null, recording = null, importing = false;
   let sourceLabel = 'Sample notes', previousLabel = '';
   const voiceDefault = localVoice
@@ -56,6 +75,7 @@
     $('save').disabled = !valid || !desk.source || desk.running;
     $('preview').disabled = !valid || desk.running || importing || Boolean(recording);
     $('approve').disabled = !pending || !valid || desk.running;
+    $('swiftOption').disabled = !pending || pending.plan.steps.length < 3 || !valid || desk.running;
     $('approve').textContent = pending ? 'Apply ' + pending.plan.steps.length +
       (pending.plan.steps.length === 1 ? ' step' : ' steps') : 'Apply plan';
     $('voice').disabled = !localVoice || desk.running || importing;
@@ -92,6 +112,7 @@
     }
   }
   function disarm() {
+    consumeSwift();
     generation++;
     clearTimeout(timer);
     timer = null;
@@ -142,7 +163,7 @@
     try {
       const phrase = command.value;
       const plan = desk.preview(phrase);
-      pending = {plan, phrase, generation};
+      pending = {plan, phrase, generation, until:performance.now() + 60000, shown:plan.result};
       output(plan.result, 'Preview', 'Not applied', 'Proposed document');
       message('Check the preview. Apply updates this document only.');
       if (window.innerWidth <= 740) $('resultLabel').scrollIntoView({block:'start'});
@@ -153,17 +174,32 @@
   }
   function sameRequest(request) {
     return request && pending === request && request.generation === generation &&
-      source.value === desk.source && command.value === request.phrase;
+      source.value === desk.source && command.value === request.phrase &&
+      !$('result').hidden && $('result').textContent === request.shown &&
+      Array.from($('steps').children).length === request.plan.steps.length &&
+      request.plan.steps.every((step,i) => $('steps').children[i].textContent === step.label);
   }
   function begin() {
     const request = pending;
     if (desk.running) return;
-    if (!sameRequest(request) || document.hidden) return interrupt('Request changed. Preview again.');
-    const pace = Number($('speed').value);
-    if (![400,850,1500].includes(pace)) return interrupt('Unknown pace. Preview again.');
+    const choice = paceControl.value;
+    const acceptedPace = choice !== 'swift' ||
+      (swiftFor === request && request && request.plan.steps.length >= 3 && !$('swiftOption').disabled);
+    consumeSwift(); // Never reuse a Swift approval, even after a refusal or interruption.
+    if (!acceptedPace || !sameRequest(request) || document.hidden || !document.hasFocus() ||
+        performance.now() >= request.until || $('guideDialog').open)
+      return interrupt('Review expired, lost focus or changed. Preview again.');
+    if (!['400','850','1500','swift'].includes(choice)) return interrupt('Unknown pace. Preview again.');
     const before = desk.source;
     const {plan} = request;
     const total = plan.steps.length;
+    // No skipping operations or substituting preview for a verified execute.
+    // In Swift only, three–six steps share 460 ms of pre-final staging.
+    // Reserve a further 410 ms from final intermediate result before commit.
+    function waitBefore(ordinal) {
+      if (choice !== 'swift') return Number(choice);
+      return ordinal === total ? 410 : Math.ceil(460 / (total - 1));
+    }
     desk.begin(plan);
     display();
     $('progress').textContent = '0 / ' + total + ' · Running';
@@ -173,7 +209,7 @@
     function next() {
       // Old timers must not interrupt or advance a more recent run.
       if (pending !== request || !desk.running) return;
-      if (document.hidden || !sameRequest(request)) return interrupt('Stopped. Request changed.');
+      if (document.hidden || !document.hasFocus() || !sameRequest(request)) return interrupt('Stopped. Request changed.');
       try {
         const tick = desk.advance(plan);
         const label = plan.steps[tick.index - 1].label;
@@ -181,7 +217,8 @@
           $('progress').textContent = tick.index + ' / ' + total + ' · ' + label;
           Array.from($('steps').children).forEach((li,i) => li.classList.toggle('current',i === tick.index - 1));
           output(tick.result, 'Staged result', 'Not applied', label);
-          timer = setTimeout(next, pace);
+          request.shown = tick.result;
+          timer = setTimeout(next, waitBefore(tick.index + 1));
           return;
         }
         pending = null;
@@ -198,7 +235,7 @@
         message(error.message, 'error');
       }
     }
-    timer = setTimeout(next, pace);
+    timer = setTimeout(next, waitBefore(1));
   }
 
   async function readFile(file) {
@@ -352,10 +389,10 @@
   });
   window.addEventListener('wheel', () => { if (desk.running) interrupt(); }, {capture:true, passive:true});
   window.addEventListener('blur', () => {
-    if (desk.running || recording?.engine) interrupt();
+    if (desk.running || pending || recording?.engine) interrupt();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && (desk.running || recording || importing)) interrupt();
+    if (document.hidden && (desk.running || pending || recording || importing)) interrupt();
   });
   window.addEventListener('pagehide', () => interrupt());
   display();
