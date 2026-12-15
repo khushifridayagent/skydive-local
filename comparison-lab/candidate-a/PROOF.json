@@ -1,0 +1,91 @@
+{
+  "scope": "Candidate A local development checks only, synthetic samples in memory",
+  "environment": {
+    "version": "v24.24.0",
+    "platform": "linux",
+    "architecture": "x64"
+  },
+  "v2": {
+    "command": "node --test --test-reporter=tap test-a.js test-v2.js test-console.js",
+    "tests": 141,
+    "pass": 141,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "v2PerFile": [
+    {
+      "command": "node --test --test-reporter=tap test-a.js",
+      "tests": 85,
+      "pass": 85,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "command": "node --test --test-reporter=tap test-v2.js",
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "command": "node --test --test-reporter=tap test-console.js",
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "v1SharedRegressionNotAdditive": {
+    "command": "node test-a.js v1",
+    "tests": 85,
+    "pass": 85,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "finiteInvariant": {
+    "command": "node audit-sequences.js",
+    "scope": "One fixed two-step transformation, five events, ten event types",
+    "schedules": 100000,
+    "committedAndKept": 9,
+    "committedThenUndone": 1,
+    "neverCommitted": 99990
+  },
+  "operatorSmoke": {
+    "scope": "Observed Linux pseudo-terminal, Node restricted read access to this folder. Operator observations, not an automated score.",
+    "command": "node --permission --allow-fs-read=. cli.js",
+    "markerBeforeAndAfterMove": [
+      [
+        80,
+        298
+      ],
+      [
+        320,
+        378
+      ]
+    ],
+    "originalStillVisibleAfterStep2": true,
+    "verifiedList": "- [ ] Review draft\n- [ ] Check totals",
+    "staleCode": "held",
+    "injectedReadbackFault": "held",
+    "verifiedTable": "Team,Sum Minutes\nOps,30\nQA,20",
+    "listAndTableUndo": "restored",
+    "ctrlCBeforeFirstStep": "exited without publication"
+  },
+  "notTested": [
+    "Windows UI or installation",
+    "real apps or display coordinates",
+    "physical device input",
+    "model reasoning or voice",
+    "external application readback"
+  ]
+}

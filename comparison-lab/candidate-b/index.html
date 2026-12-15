@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; img-src 'none'; media-src 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Fieldguide · Local practice desk</title>
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="core.js"></script>
+  <script defer src="candidate-v2.js"></script>
+  <script defer src="desk.js"></script>
+</head>
+<body>
+  <header>
+    <div class="inner mast">
+      <div class="wordmark">
+        <svg viewBox="0 0 40 40" width="39" height="39" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M20 0v7M20 33v7M0 20h7M33 20h7" stroke="currentColor" stroke-width="1.5"/>
+          <path d="m10 30 6-14 14-6-6 14Z" fill="currentColor"/>
+          <path d="m14 26 4-8 4 4Z" fill="#f9f8f2"/>
+        </svg>
+        Fieldguide
+      </div>
+      <span class="small local">Offline / This page only</span>
+      <div class="controls">
+        <span class="hotkey"><kbd>Esc</kbd> twice to stop</span>
+        <button type="button" id="stop" aria-label="Stop"><span aria-hidden="true"></span>Stop</button>
+      </div>
+    </div>
+  </header>
+  <main class="inner">
+    <div class="intro">
+      <h1>Practice desk</h1>
+      <p>No screen capture or desktop control. Edits stay here until you reload.</p>
+    </div>
+    <div class="layout">
+      <section class="console" aria-labelledby="controlTitle">
+        <h2 class="small" id="controlTitle">How should I help?</h2>
+        <fieldset>
+          <legend class="sr-only">Choose a mode</legend>
+          <label><input type="radio" name="mode" value="guide" checked><span>Guide</span></label>
+          <label><input type="radio" name="mode" value="practice"><span>Practice</span></label>
+          <label><input type="radio" name="mode" value="act"><span>Edit</span></label>
+        </fieldset>
+        <p id="helper">Point to a control. Nothing will be clicked.</p>
+        <form id="ask">
+          <label class="small" for="request">Request</label>
+          <textarea id="request" maxlength="320" rows="3" autocomplete="off" spellcheck="false">Show me Document</textarea>
+          <button class="primary" id="go" type="submit">Show me</button>
+        </form>
+        <div id="suggestions" aria-label="Examples"></div>
+        <div class="status" role="status" aria-live="polite" aria-atomic="true">
+          <span class="small" id="state">Ready</span>
+          <p id="message">Try the request above or choose an example.</p>
+        </div>
+      </section>
+      <section class="folio" aria-label="Practice document and result">
+        <div class="bar parchment">
+          <label for="source" class="heading">Document</label>
+          <span class="small" id="kind">Field notes</span>
+          <button id="sample" type="button">Load CSV</button>
+          <button id="undo" type="button" disabled>Undo</button>
+        </div>
+        <textarea id="source" aria-label="Document" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="98304">TODO:  Review the route
+- [ ] Test the compass
+Field trip · Friday
+Action: Pack the radio
+TODO:  Review the route</textarea>
+        <div class="bar">
+          <h2 class="heading">Preview</h2>
+          <span class="small" id="progress">No plan</span>
+          <button id="approve" class="primary" type="button" disabled>Approve once</button>
+        </div>
+        <pre id="preview" tabindex="0" aria-label="Preview text"></pre>
+        <div class="receipt" aria-label="Session receipts">
+          <span class="small">Last event</span><output id="event">No actions yet</output>
+        </div>
+      </section>
+    </div>
+    <details>
+      <summary>Commands &amp; safety</summary>
+      <div class="manual">
+        <p><strong>Guide</strong> uses <code>Show me</code> and an exact visible label: Document, Request, Load CSV, Load notes, Stop or Undo. It never clicks. Press Stop to clear a pointer.</p>
+        <p><strong>Practice</strong> previews without permission to edit. <strong>Edit</strong> requires one approval for the exact preview. Review long results to the bottom. Undo reverses one verified edit before you change the view. Each preview expires after 60 seconds.</p>
+        <p><strong>Notes</strong> · Trim lines, remove blank lines, remove duplicates, sort lines, reverse lines, extract tasks, make a checklist, number lines, redact emails or draft a follow-up. Join up to six steps with <code>then</code>.</p>
+        <p><strong>CSV</strong> · Try <code>keep Stage = Open then sum Hours by Team then sort by Sum Hours desc</code> or <code>count by Team</code>. Use column names exactly. Do not mix text and table steps.</p>
+        <p><strong>Take over</strong> by typing, moving the mouse during an edit, pressing Stop, or pressing Esc twice within one second. A single Esc pauses and then cancels. Changing the request starts over. A moved or hidden document needs a fresh preview.</p>
+        <p><strong>Local only</strong> · Use fictional examples. No account, cloud model, microphone, clipboard integration or disk writes. A refresh clears the session. Email masking is approximate and is not a privacy guarantee.</p>
+      </div>
+    </details>
+    <noscript>Enable local JavaScript to use this practice desk.</noscript>
+  </main>
+  <div hidden id="marker" aria-hidden="true"><i></i></div>
+</body>
+</html>
