@@ -1,0 +1,6 @@
+*.exe
+*.dll
+*.nupkg
+*.log
+bin/
+obj/
