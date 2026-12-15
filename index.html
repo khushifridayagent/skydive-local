@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Skydive Local · Workbench</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="core.js"></script>
+  <script defer src="desk.js"></script>
+</head>
+<body>
+  <div id="workspace">
+    <header class="mast">
+      <div class="brand">
+        <svg viewBox="0 0 46 46" aria-hidden="true" width="42" height="42">
+          <path d="M3 21C4 11 12 4 23 4S42 11 43 21Q34 15 23 21Q12 15 3 21Z" fill="currentColor"/>
+          <path d="M4 22L22 39L42 22M23 22L22 39" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="22" cy="39" r="4" fill="#c9512e"/>
+        </svg>
+        <h1>Skydive<span>Local</span></h1>
+      </div>
+      <div class="mast-actions">
+        <span class="privacy"><i></i> On this device</span>
+        <button class="secondary" id="guide">Command guide <span aria-hidden="true">?</span></button>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="overline">01 / Supervised workspace</p>
+          <h2>What needs doing?</h2>
+          <p class="sub">Work on the text or CSV below. Review every change before applying it.</p>
+        </div>
+        <div class="samples">
+          <span>Try a sample</span>
+          <button class="text-button" id="notesExample">Team notes</button>
+          <button class="text-button" id="csvExample">Support CSV</button>
+        </div>
+      </section>
+      <section class="command-area" aria-label="Instruction">
+        <div class="bar">
+          <span class="prompt" aria-hidden="true">›</span>
+          <textarea id="command" rows="2" spellcheck="false" aria-label="Command" autocomplete="off" placeholder="Try: trim lines then remove duplicates"></textarea>
+          <button id="voice" disabled class="voice" aria-label="Use on-device dictation">
+            <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4m-3 0h6"/>
+            </svg>
+            <span id="voiceText">Voice</span>
+          </button>
+          <button id="preview" class="primary">Review plan <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="hintline">
+          <span id="voiceHint">Voice needs local recognition and an installed English pack.</span>
+          <span class="shortcut">Ctrl / ⌘ + Enter to preview</span>
+        </div>
+      </section>
+      <section class="papers" aria-label="Workspace and preview">
+        <div class="paper">
+          <div class="paper-head">
+            <h3><label for="source">Document</label></h3>
+            <div class="tools">
+              <input type="file" hidden id="file" accept=".txt,.md,.csv">
+              <button id="openFile" class="text-button">Open file</button>
+              <button id="undo" class="text-button" disabled>Undo</button>
+              <button id="save" class="text-button">Save .txt</button>
+            </div>
+          </div>
+          <textarea id="source" aria-describedby="inputInfo" rows="12" spellcheck="false" autocomplete="off" placeholder="Paste plain text or CSV here, or choose Open file."></textarea>
+          <div class="paper-foot" id="inputInfo"><span id="sourceInfo"></span><span id="counter"></span></div>
+        </div>
+        <div class="paper output">
+          <div class="paper-head">
+            <h3 id="resultLabel">Preview</h3>
+            <span id="phase" class="flag">Not applied</span>
+          </div>
+          <div class="preview-area">
+            <div id="placeholder">
+              <svg viewBox="0 0 108 78" aria-hidden="true" width="108" height="78">
+                <path d="M19 64C35 74 45 45 47 30S68 9 87 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 4"/>
+                <circle cx="18" cy="63" r="4.5" stroke="currentColor" stroke-width="2" fill="none"/>
+                <path d="M68 20L96 9L86 37L81 24Z" stroke="currentColor" fill="none" stroke-width="2"/>
+                <path d="M81 24L95 10" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <strong>See the result first.</strong>
+              <span>Review the plan to compare it with your document.</span>
+            </div>
+            <pre id="result" hidden aria-labelledby="resultLabel" tabindex="0"></pre>
+          </div>
+          <div class="paper-foot"><span id="resultInfo">No changes yet</span><span id="resultCount"></span></div>
+        </div>
+      </section>
+      <section class="review" aria-label="Review and apply">
+        <div class="decisions">
+          <p id="outcome" role="status" aria-live="polite">Ready. You can edit the sample or open your own file.</p>
+          <ol id="steps"></ol>
+        </div>
+        <div class="apply-tools">
+          <label for="speed">Pace</label>
+          <select id="speed">
+            <option value="1500">Slow</option>
+            <option value="850" selected>Steady</option>
+            <option value="400">Quick</option>
+          </select>
+          <button id="approve" class="primary" disabled>Apply plan</button>
+        </div>
+      </section>
+      <details id="audit">
+        <summary>Session log <span id="eventCount">0 events</span></summary>
+        <p>Last 30 events, in memory only. No document text or command arguments.</p>
+        <ol id="receipts"></ol>
+      </details>
+      <footer>
+        <span>Local workbench · Independent project, not an OpenAI product</span>
+        <span>No automatic saving. Download the current document before closing.</span>
+      </footer>
+    </main>
+  </div>
+  <div id="interlock" hidden>
+    <div class="stop-strip" role="alert">
+      <div><strong id="progress"></strong><span>Move your mouse, press a key or switch tabs to stop.</span></div>
+      <button class="primary" id="stop">Stop now <span aria-hidden="true">Esc</span></button>
+    </div>
+  </div>
+  <dialog id="guideDialog" aria-labelledby="helpTitle">
+    <div class="dialog-head"><h2 id="helpTitle">Command guide</h2><button id="closeGuide" class="secondary">Close</button></div>
+    <p>Choose a command to replace the instruction. Chain up to six with <b>then</b>. The document is data, never an instruction.</p>
+    <h3>Notes</h3>
+    <div class="chips">
+      <button data-step="trim lines">Trim lines</button>
+      <button data-step="remove blank lines">Remove blank lines</button>
+      <button data-step="remove duplicates">Remove exact duplicates</button>
+      <button data-step="sort lines">Sort lines</button>
+      <button data-step="reverse lines">Reverse lines</button>
+      <button data-step="extract action items">Extract action items</button>
+      <button data-step="make a checklist">Make a checklist</button>
+      <button data-step="number lines">Number lines</button>
+      <button data-step="redact emails">Redact ordinary emails</button>
+      <button data-step="draft a follow-up">Draft a follow-up</button>
+    </div>
+    <p>Mark open tasks with <code>TODO:</code>, <code>Action:</code> or <code>- [ ]</code>. Email masking is partial, not a privacy guarantee. Drafts are templates, never sent.</p>
+    <h3>Tables</h3>
+    <div class="chips">
+      <button data-step="keep Stage = Open">Keep Stage = Open</button>
+      <button data-step="sort by Minutes desc">Sort by Minutes desc</button>
+      <button data-step="count by Team">Count by Team</button>
+      <button data-step="sum Minutes by Team">Sum Minutes by Team</button>
+    </div>
+    <p>Change the names to match your CSV headers. Use plain decimals. Don't mix table and text steps in a single plan. Cells are not formulas here; avoid pasting untrusted content into spreadsheets.</p>
+    <h3>Session boundaries</h3>
+    <p>Only this document can change. No OS clicks, screen recording, cloud model or account login. Input: UTF-8 .txt, .md or .csv up to 96 KiB, 2,000 lines, 2,048 characters per line, 32 CSV columns. One undo level. Opening a sample or file replaces your document.</p>
+  </dialog>
+</body>
+</html>

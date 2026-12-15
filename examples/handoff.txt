@@ -1,0 +1,8 @@
+Pilot review · Tuesday
+The shared kiosk is ready for a dry run.
+
+TODO: Check the import with a missing column
+Action: Record the fallback on a slow device
+- [x] Prepare the demo file
+TODO: Check the import with a missing column
+- [ ] Confirm the handoff with support
