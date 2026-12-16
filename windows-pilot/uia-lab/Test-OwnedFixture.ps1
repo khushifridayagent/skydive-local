@@ -28,6 +28,26 @@ try {
     Check ($value -match '^[1-9][0-9]{0,18}$') 'valid native window handle'
     $hwnd = [IntPtr]::new([long]$value)
     Check ($proc.Id -ne $PID) 'separate native process'
+    $diagRoot = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
+    Check ($diagRoot.Current.ProcessId -eq $proc.Id) 'diagnostic root PID'
+    for ($attempt = 0; $attempt -lt 8; $attempt++) {
+        $all = $diagRoot.FindAll(
+            [System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.Condition]::TrueCondition)
+        Write-Host ("UIA snapshot {0}: descendant count={1}" -f $attempt,$all.Count)
+        for ($n = 0; $n -lt $all.Count; $n++) {
+            $item = $all.Item($n)
+            Write-Host ("UIA item {0}: pid={1}; type={2}; name=[{3}]; automationId=[{4}]; class=[{5}]; framework=[{6}]; password={7}" -f $n,$item.Current.ProcessId,$item.Current.ControlType.ProgrammaticName,$item.Current.Name,$item.Current.AutomationId,$item.Current.ClassName,$item.Current.FrameworkId,$item.Current.IsPassword)
+        }
+        $exact = $diagRoot.FindAll(
+            [System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.AndCondition]::new(
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'Skydive synthetic note'),
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit)))
+        Write-Host ("Exact selector snapshot {0}: count={1}" -f $attempt,$exact.Count)
+        if ($exact.Count -gt 0) { break }
+        Start-Sleep -Milliseconds 250
+    }
     $obs = Read-OwnedFixture -Child $proc -Handle $hwnd
     Check ($obs.ProcessId -eq $proc.Id) 'expected process identity'
     Check ($obs.Text -ceq 'Synthetic note: verify the handoff.') 'exact cross-process text observation'
