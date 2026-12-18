@@ -16,24 +16,89 @@ function Read-OwnedFixture {
     $name = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::NameProperty,
         'Synthetic note: verify the handoff.')
-    # WinForms exposes this read-only TextBox as ControlType.Pane on the hosted
-    # Windows runner even though its native class is EDIT. Match its explicit
-    # AccessibleName, then require a read-only ValuePattern and exact process/text.
+    # WinForms exposes this child as a Pane and does not publish ValuePattern.
+    # Use its real native EDIT HWND, scoped to the owned form, and read only via
+    # bounded WM_GETTEXT. Require ES_READONLY and re-check the PID after reading.
     $matches = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,$name)
     if ($matches.Count -ne 1) { throw 'Missing or ambiguous synthetic control' }
     $element = $matches.Item(0)
     if ($element.Current.ProcessId -ne $expectedPid -or
-        $element.Current.IsPassword -or $Child.HasExited) {
+        $element.Current.IsPassword -or $Child.HasExited -or
+        $element.Current.NativeWindowHandle -eq 0) {
         throw 'Unexpected synthetic control identity'
     }
-    $pattern = [System.Windows.Automation.ValuePattern]$element.GetCurrentPattern(
-        [System.Windows.Automation.ValuePattern]::Pattern)
-    if (-not $pattern.Current.IsReadOnly) { throw 'Expected read-only fixture' }
-    $observed = $pattern.Current.Value
+    if (-not ('Skydive.NativeFixtureReader' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+namespace Skydive {
+  public static class NativeFixtureReader {
+    const uint WM_GETTEXT = 0x000D, WM_GETTEXTLENGTH = 0x000E;
+    const uint SMTO_ABORTIFHUNG = 0x0002, SMTO_ERRORONEXIT = 0x0020;
+    const int GWL_STYLE = -16;
+    const long ES_READONLY = 0x0800;
+    [DllImport("user32.dll", SetLastError=true)]
+    static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern int GetClassName(IntPtr hWnd, StringBuilder name, int max);
+    [DllImport("user32.dll")]
+    static extern IntPtr GetParent(IntPtr hWnd);
+    [DllImport("user32.dll", EntryPoint="GetWindowLongPtrW", SetLastError=true)]
+    static extern IntPtr GetWindowLongPtr64(IntPtr hWnd, int index);
+    [DllImport("user32.dll", EntryPoint="GetWindowLongW", SetLastError=true)]
+    static extern int GetWindowLong32(IntPtr hWnd, int index);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern IntPtr SendMessageTimeoutText(IntPtr hWnd, uint msg, IntPtr wParam,
+      StringBuilder lParam, uint flags, uint timeout, out IntPtr result);
+    [DllImport("user32.dll", SetLastError=true)]
+    static extern IntPtr SendMessageTimeoutLength(IntPtr hWnd, uint msg, IntPtr wParam,
+      IntPtr lParam, uint flags, uint timeout, out IntPtr result);
+    static long Style(IntPtr h) {
+      return IntPtr.Size == 8 ? GetWindowLongPtr64(h, GWL_STYLE).ToInt64()
+                              : GetWindowLong32(h, GWL_STYLE);
+    }
+    public static bool TryRead(IntPtr control, IntPtr root, uint expectedPid,
+                               out string text, out string className) {
+      text = null; className = null;
+      if (control == IntPtr.Zero || root == IntPtr.Zero || control == root) return false;
+      uint pid;
+      if (GetWindowThreadProcessId(control, out pid) == 0 || pid != expectedPid) return false;
+      if (GetParent(control) != root) return false;
+      var cls = new StringBuilder(128);
+      if (GetClassName(control, cls, cls.Capacity) == 0 || cls.ToString() != "Edit") return false;
+      className = cls.ToString();
+      if ((Style(control) & ES_READONLY) == 0) return false;
+      IntPtr lengthResult;
+      if (SendMessageTimeoutLength(control, WM_GETTEXTLENGTH, IntPtr.Zero, IntPtr.Zero,
+          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 1000, out lengthResult) == IntPtr.Zero) return false;
+      long length = lengthResult.ToInt64();
+      if (length < 0 || length > 4096) return false;
+      var buffer = new StringBuilder((int)length + 1);
+      IntPtr copied;
+      if (SendMessageTimeoutText(control, WM_GETTEXT, new IntPtr(buffer.Capacity), buffer,
+          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 1000, out copied) == IntPtr.Zero) return false;
+      if (copied.ToInt64() != length || buffer.Length != length) return false;
+      uint after;
+      if (GetWindowThreadProcessId(control, out after) == 0 || after != expectedPid) return false;
+      text = buffer.ToString();
+      return true;
+    }
+  }
+}
+'@
+    }
+    $controlHandle = [IntPtr]::new([long]$element.Current.NativeWindowHandle)
+    $observed = ''
+    $nativeClass = ''
+    if (-not [Skydive.NativeFixtureReader]::TryRead(
+        $controlHandle,$Handle,[uint32]$expectedPid,[ref]$observed,[ref]$nativeClass)) {
+        throw 'Native read-only fixture verification failed'
+    }
     if ($Child.HasExited -or $root.Current.ProcessId -ne $expectedPid -or
         $element.Current.ProcessId -ne $expectedPid -or
         $observed -cne 'Synthetic note: verify the handoff.') {
         throw 'Fixture changed or returned unexpected content'
     }
-    [pscustomobject]@{ ProcessId = $expectedPid; Text = $observed; ReadOnly = $true }
+    [pscustomobject]@{ ProcessId = $expectedPid; Text = $observed; ReadOnly = $true; NativeClass = $nativeClass }
 }
