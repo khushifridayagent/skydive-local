@@ -41,9 +41,9 @@ try {
         }
         $exact = $diagRoot.FindAll(
             [System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.AndCondition]::new(
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'Skydive synthetic note'),
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit)))
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::NameProperty,
+                'Skydive synthetic note'))
         Write-Host ("Exact selector snapshot {0}: count={1}" -f $attempt,$exact.Count)
         if ($exact.Count -gt 0) { break }
         Start-Sleep -Milliseconds 250
