@@ -43,7 +43,7 @@ try {
             [System.Windows.Automation.TreeScope]::Descendants,
             [System.Windows.Automation.PropertyCondition]::new(
                 [System.Windows.Automation.AutomationElement]::NameProperty,
-                'Skydive synthetic note'))
+                'Synthetic note: verify the handoff.'))
         Write-Host ("Exact selector snapshot {0}: count={1}" -f $attempt,$exact.Count)
         if ($exact.Count -gt 0) { break }
         Start-Sleep -Milliseconds 250
