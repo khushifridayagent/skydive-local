@@ -30,6 +30,27 @@ try {
     Check ($proc.Id -ne $PID) 'separate native process'
     $diagRoot = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
     Check ($diagRoot.Current.ProcessId -eq $proc.Id) 'diagnostic root PID'
+    # Positive and negative selector recall against the actual provider snapshot.
+    $snapshot = $diagRoot.FindAll(
+        [System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.Condition]::TrueCondition)
+    $positive = @()
+    $negative = @()
+    for ($n = 0; $n -lt $snapshot.Count; $n++) {
+        $item = $snapshot.Item($n)
+        if ($item.Current.ProcessId -eq $proc.Id -and
+            $item.Current.NativeWindowHandle -ne 0 -and
+            $item.Current.ClassName.StartsWith('WindowsForms10.EDIT.',[StringComparison]::OrdinalIgnoreCase) -and
+            $item.Current.Name -ceq 'Synthetic note: verify the handoff.' -and
+            -not $item.Current.IsPassword) { $positive += $item }
+        if ($item.Current.ProcessId -eq $proc.Id -and
+            $item.Current.NativeWindowHandle -ne 0 -and
+            $item.Current.ClassName.StartsWith('WindowsForms10.EDIT.',[StringComparison]::OrdinalIgnoreCase) -and
+            $item.Current.Name -ceq 'not the fixture text' -and
+            -not $item.Current.IsPassword) { $negative += $item }
+    }
+    Check ($positive.Count -eq 1) 'unique process-scoped EDIT selector'
+    Check ($negative.Count -eq 0) 'wrong accessible text rejected'
     for ($attempt = 0; $attempt -lt 8; $attempt++) {
         $all = $diagRoot.FindAll(
             [System.Windows.Automation.TreeScope]::Descendants,
