@@ -15,7 +15,7 @@ function Read-OwnedFixture {
     }
     $name = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::NameProperty,
-        'Skydive synthetic note')
+        'Synthetic note: verify the handoff.')
     # WinForms exposes this read-only TextBox as ControlType.Pane on the hosted
     # Windows runner even though its native class is EDIT. Match its explicit
     # AccessibleName, then require a read-only ValuePattern and exact process/text.
