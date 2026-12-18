@@ -72,10 +72,10 @@ namespace Skydive {
     static extern IntPtr GetWindowLongPtr64(IntPtr hWnd, int index);
     [DllImport("user32.dll", EntryPoint="GetWindowLongW", SetLastError=true)]
     static extern int GetWindowLong32(IntPtr hWnd, int index);
-    [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    [DllImport("user32.dll", EntryPoint="SendMessageTimeoutW", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
     static extern IntPtr SendMessageTimeoutText(IntPtr hWnd, uint msg, IntPtr wParam,
       StringBuilder lParam, uint flags, uint timeout, out IntPtr result);
-    [DllImport("user32.dll", SetLastError=true)]
+    [DllImport("user32.dll", EntryPoint="SendMessageTimeoutW", ExactSpelling=true, SetLastError=true)]
     static extern IntPtr SendMessageTimeoutLength(IntPtr hWnd, uint msg, IntPtr wParam,
       IntPtr lParam, uint flags, uint timeout, out IntPtr result);
     static long Style(IntPtr h) {
