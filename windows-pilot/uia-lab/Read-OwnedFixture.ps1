@@ -44,6 +44,17 @@ namespace Skydive {
     static extern int GetClassName(IntPtr hWnd, StringBuilder name, int max);
     [DllImport("user32.dll")]
     static extern IntPtr GetParent(IntPtr hWnd);
+    static bool IsOwnedDescendant(IntPtr control, IntPtr root, uint expectedPid) {
+      IntPtr current = control;
+      for (int depth = 0; depth < 16 && current != IntPtr.Zero; depth++) {
+        if (current == root) return true;
+        uint currentPid;
+        if (GetWindowThreadProcessId(current, out currentPid) == 0 || currentPid != expectedPid)
+          return false;
+        current = GetParent(current);
+      }
+      return false;
+    }
     [DllImport("user32.dll", EntryPoint="GetWindowLongPtrW", SetLastError=true)]
     static extern IntPtr GetWindowLongPtr64(IntPtr hWnd, int index);
     [DllImport("user32.dll", EntryPoint="GetWindowLongW", SetLastError=true)]
@@ -64,7 +75,7 @@ namespace Skydive {
       if (control == IntPtr.Zero || root == IntPtr.Zero || control == root) return false;
       uint pid;
       if (GetWindowThreadProcessId(control, out pid) == 0 || pid != expectedPid) return false;
-      if (GetParent(control) != root) return false;
+      if (!IsOwnedDescendant(control, root, expectedPid)) return false;
       var cls = new StringBuilder(128);
       if (GetClassName(control, cls, cls.Capacity) == 0 || cls.ToString() != "Edit") return false;
       className = cls.ToString();
