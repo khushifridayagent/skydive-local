@@ -13,9 +13,10 @@ function Read-OwnedFixture {
         $root.Current.Name -cne 'Skydive synthetic accessibility fixture') {
         throw 'Unexpected fixture root'
     }
+    # The fixture sets AccessibleName independently of its Text value.
     $name = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::NameProperty,
-        'Synthetic note: verify the handoff.')
+        'Skydive synthetic note')
     # WinForms exposes this child as a Pane and does not publish ValuePattern.
     # Use its real native EDIT HWND, scoped to the owned form, and read only via
     # bounded WM_GETTEXT. Require ES_READONLY and re-check the PID after reading.
