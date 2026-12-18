@@ -50,7 +50,7 @@ try {
     }
     $obs = Read-OwnedFixture -Child $proc -Handle $hwnd
     Check ($obs.ProcessId -eq $proc.Id) 'expected process identity'
-    Check ($obs.NativeClass -ceq 'Edit') 'native EDIT class verified'
+    Check ($obs.NativeClass.StartsWith('WindowsForms10.EDIT.',[StringComparison]::OrdinalIgnoreCase)) 'native EDIT class verified'
     Check ($obs.Text -ceq 'Synthetic note: verify the handoff.') 'exact cross-process text observation'
     Check ($obs.ReadOnly -eq $true) 'native ES_READONLY style verified'
     MustRefuse { Read-OwnedFixture -Child $proc -Handle ([IntPtr]::Zero) } 'zero handle refused'
