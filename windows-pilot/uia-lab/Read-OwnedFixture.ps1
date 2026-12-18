@@ -77,7 +77,7 @@ namespace Skydive {
       if (GetWindowThreadProcessId(control, out pid) == 0 || pid != expectedPid) { reason = "control_pid"; return false; }
       if (!IsOwnedDescendant(control, root, expectedPid)) { reason = "parent_chain"; return false; }
       var cls = new StringBuilder(128);
-      if (GetClassName(control, cls, cls.Capacity) == 0 || cls.ToString() != "Edit") { reason = "native_class"; return false; }
+      if (GetClassName(control, cls, cls.Capacity) == 0 || !cls.ToString().StartsWith("WindowsForms10.EDIT.", StringComparison.OrdinalIgnoreCase)) { reason = "native_class"; return false; }
       className = cls.ToString();
       long style = Style(control);
       if ((style & ES_READONLY) == 0) { reason = "not_readonly"; return false; }
