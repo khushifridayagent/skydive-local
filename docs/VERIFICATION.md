@@ -57,3 +57,31 @@ These are **interpreter timings only**. They exclude file selection, user review
 ## Product gap
 
 The [reference announcement](https://openai.com/index/meet-skydive/) describes real-time computer use across apps. This release has no global shortcut, desktop overlay, screen vision, stream of cross-app input, speech-to-action model, learned planner or test against the original system. Those remain separate engineering and consent questions. The deliberate scope here is one inspectable document and one reviewable set of changes.
+
+
+## Native Windows fixture acceptance · 2026-12-19
+
+A separate synthetic WinForms fixture was exercised on a hosted Windows runner. This validates the native observation/approval harness only; it does **not** establish physical-laptop acceptance or authorize arbitrary desktop control.
+
+| Evidence | Result |
+| --- | --- |
+| GitHub Actions run | [50367993562](https://github.com/khushifridayagent/skydive-local/actions/runs/50367993562) |
+| Exact native job | [155387107423](https://github.com/khushifridayagent/skydive-local/actions/runs/50367993562/jobs/155387107423) |
+| Core guard checks | Passed |
+| Native smoke | 21 checks passed |
+| Separate-process fixture | 15 checks passed |
+| Native Windows + STA | Passed |
+| Preview without write | Passed |
+| One-use approval and cancellation | Passed |
+| Approved write and exact readback | Passed |
+| Undo and original restoration | Passed |
+| Changed binding, wrong PID, zero HWND, exited process | Refused |
+
+The runner's UI Automation snapshot showed the actual TextBox Name as `Synthetic note: verify the handoff.`, while the native class was `WindowsForms10.EDIT.app.0.1294d6_r9_ad1`. The bounded native reader then verified the exact process identity, EDIT class, read-only style and text. This evidence supersedes the earlier failed selector experiments.
+
+### Remaining physical-device gate
+
+- [ ] Run the documented offline browser workflow on the user's actual Windows laptop.
+- [ ] Verify browser/device compatibility, local file handling, keyboard/touchpad interruption and undo.
+- [ ] Verify microphone behavior only if the user elects to test it; otherwise keep voice off.
+- [ ] Do not enable cross-application or global desktop control based on this fixture result. Any such extension requires a separate explicit scope, consent surface, allowlist and positive/negative tests.
