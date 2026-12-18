@@ -13,7 +13,10 @@ $box.AccessibleRole = [System.Windows.Forms.AccessibleRole]::Text
 $box.Text = 'Synthetic note: verify the handoff.'
 $box.ReadOnly = $true
 $box.Dock = [System.Windows.Forms.DockStyle]::Top
-$form.Controls.Add($box)
+$panel = New-Object System.Windows.Forms.Panel
+$panel.Dock = [System.Windows.Forms.DockStyle]::Fill
+$panel.Controls.Add($box)
+$form.Controls.Add($panel)
 $form.Add_Shown({
     [Console]::WriteLine($form.Handle.ToInt64())
     [Console]::Out.Flush()
