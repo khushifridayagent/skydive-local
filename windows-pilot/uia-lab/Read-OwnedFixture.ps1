@@ -70,29 +70,31 @@ namespace Skydive {
                               : GetWindowLong32(h, GWL_STYLE);
     }
     public static bool TryRead(IntPtr control, IntPtr root, uint expectedPid,
-                               out string text, out string className) {
-      text = null; className = null;
-      if (control == IntPtr.Zero || root == IntPtr.Zero || control == root) return false;
+                               out string text, out string className, out string reason) {
+      text = null; className = null; reason = "unknown";
+      if (control == IntPtr.Zero || root == IntPtr.Zero || control == root) { reason = "invalid_handle"; return false; }
       uint pid;
-      if (GetWindowThreadProcessId(control, out pid) == 0 || pid != expectedPid) return false;
-      if (!IsOwnedDescendant(control, root, expectedPid)) return false;
+      if (GetWindowThreadProcessId(control, out pid) == 0 || pid != expectedPid) { reason = "control_pid"; return false; }
+      if (!IsOwnedDescendant(control, root, expectedPid)) { reason = "parent_chain"; return false; }
       var cls = new StringBuilder(128);
-      if (GetClassName(control, cls, cls.Capacity) == 0 || cls.ToString() != "Edit") return false;
+      if (GetClassName(control, cls, cls.Capacity) == 0 || cls.ToString() != "Edit") { reason = "native_class"; return false; }
       className = cls.ToString();
-      if ((Style(control) & ES_READONLY) == 0) return false;
+      long style = Style(control);
+      if ((style & ES_READONLY) == 0) { reason = "not_readonly"; return false; }
       IntPtr lengthResult;
       if (SendMessageTimeoutLength(control, WM_GETTEXTLENGTH, IntPtr.Zero, IntPtr.Zero,
-          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 1000, out lengthResult) == IntPtr.Zero) return false;
+          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 1000, out lengthResult) == IntPtr.Zero) { reason = "length_timeout"; return false; }
       long length = lengthResult.ToInt64();
-      if (length < 0 || length > 4096) return false;
+      if (length < 0 || length > 4096) { reason = "length_bounds"; return false; }
       var buffer = new StringBuilder((int)length + 1);
       IntPtr copied;
       if (SendMessageTimeoutText(control, WM_GETTEXT, new IntPtr(buffer.Capacity), buffer,
-          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 1000, out copied) == IntPtr.Zero) return false;
-      if (copied.ToInt64() != length || buffer.Length != length) return false;
+          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 1000, out copied) == IntPtr.Zero) { reason = "text_timeout"; return false; }
+      if (copied.ToInt64() != length || buffer.Length != length) { reason = "text_length_mismatch"; return false; }
       uint after;
-      if (GetWindowThreadProcessId(control, out after) == 0 || after != expectedPid) return false;
+      if (GetWindowThreadProcessId(control, out after) == 0 || after != expectedPid) { reason = "post_read_pid"; return false; }
       text = buffer.ToString();
+      reason = "ok";
       return true;
     }
   }
@@ -102,9 +104,10 @@ namespace Skydive {
     $controlHandle = [IntPtr]::new([long]$element.Current.NativeWindowHandle)
     $observed = ''
     $nativeClass = ''
+    $readReason = ''
     if (-not [Skydive.NativeFixtureReader]::TryRead(
-        $controlHandle,$Handle,[uint32]$expectedPid,[ref]$observed,[ref]$nativeClass)) {
-        throw 'Native read-only fixture verification failed'
+        $controlHandle,$Handle,[uint32]$expectedPid,[ref]$observed,[ref]$nativeClass,[ref]$readReason)) {
+        throw ('Native read-only fixture verification failed: ' + $readReason)
     }
     if ($Child.HasExited -or $root.Current.ProcessId -ne $expectedPid -or
         $element.Current.ProcessId -ne $expectedPid -or
