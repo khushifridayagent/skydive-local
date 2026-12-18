@@ -13,16 +13,28 @@ function Read-OwnedFixture {
         $root.Current.Name -cne 'Skydive synthetic accessibility fixture') {
         throw 'Unexpected fixture root'
     }
-    # The fixture sets AccessibleName independently of its Text value.
-    $name = [System.Windows.Automation.PropertyCondition]::new(
-        [System.Windows.Automation.AutomationElement]::NameProperty,
-        'Skydive synthetic note')
-    # WinForms exposes this child as a Pane and does not publish ValuePattern.
-    # Use its real native EDIT HWND, scoped to the owned form, and read only via
-    # bounded WM_GETTEXT. Require ES_READONLY and re-check the PID after reading.
-    $matches = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,$name)
-    if ($matches.Count -ne 1) { throw 'Missing or ambiguous synthetic control' }
-    $element = $matches.Item(0)
+    # WinForms exposes this child as a Pane. Its UIA Name is the Text value,
+    # not AccessibleName, and AutomationId is a runtime HWND (not a stable ID).
+    # Select from descendants using observed, process-scoped properties, then
+    # require exactly one candidate before touching its native HWND.
+    $all = $root.FindAll(
+        [System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.Condition]::TrueCondition)
+    $candidates = @()
+    for ($i = 0; $i -lt $all.Count; $i++) {
+        $candidate = $all.Item($i)
+        if ($candidate.Current.ProcessId -eq $expectedPid -and
+            $candidate.Current.NativeWindowHandle -ne 0 -and
+            $candidate.Current.ClassName.StartsWith(
+                'WindowsForms10.EDIT.',
+                [StringComparison]::OrdinalIgnoreCase) -and
+            -not $candidate.Current.IsPassword -and
+            $candidate.Current.Name -ceq 'Synthetic note: verify the handoff.') {
+            $candidates += $candidate
+        }
+    }
+    if ($candidates.Count -ne 1) { throw 'Missing or ambiguous owned EDIT control' }
+    $element = $candidates[0]
     if ($element.Current.ProcessId -ne $expectedPid -or
         $element.Current.IsPassword -or $Child.HasExited -or
         $element.Current.NativeWindowHandle -eq 0) {
