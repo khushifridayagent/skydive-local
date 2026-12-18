@@ -50,8 +50,9 @@ try {
     }
     $obs = Read-OwnedFixture -Child $proc -Handle $hwnd
     Check ($obs.ProcessId -eq $proc.Id) 'expected process identity'
+    Check ($obs.NativeClass -ceq 'Edit') 'native EDIT class verified'
     Check ($obs.Text -ceq 'Synthetic note: verify the handoff.') 'exact cross-process text observation'
-    Check ($obs.ReadOnly -eq $true) 'read-only control verified'
+    Check ($obs.ReadOnly -eq $true) 'native ES_READONLY style verified'
     MustRefuse { Read-OwnedFixture -Child $proc -Handle ([IntPtr]::Zero) } 'zero handle refused'
     # Refusal is tested using the current test process, not unrelated desktop apps.
     $self = [System.Diagnostics.Process]::GetCurrentProcess()
