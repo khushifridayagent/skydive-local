@@ -16,11 +16,10 @@ function Read-OwnedFixture {
     $name = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::NameProperty,
         'Skydive synthetic note')
-    $edit = [System.Windows.Automation.PropertyCondition]::new(
-        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-        [System.Windows.Automation.ControlType]::Edit)
-    $condition = [System.Windows.Automation.AndCondition]::new($name,$edit)
-    $matches = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
+    # WinForms exposes this read-only TextBox as ControlType.Pane on the hosted
+    # Windows runner even though its native class is EDIT. Match its explicit
+    # AccessibleName, then require a read-only ValuePattern and exact process/text.
+    $matches = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,$name)
     if ($matches.Count -ne 1) { throw 'Missing or ambiguous synthetic control' }
     $element = $matches.Item(0)
     if ($element.Current.ProcessId -ne $expectedPid -or
