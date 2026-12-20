@@ -1,7 +1,7 @@
 # Skydive Local native Windows acceptance
 
 Branch: `lab/windows-uia-diagnostic`
-Current PR head: `cecfcb502c4ef083be84b95ea98a5d3295b97c4c`
+Current PR head: `834d09b6087c5a921c748891b486826be62e2514`
 Previously validated code commit: `51479a388056a9042be19aba92cff7e158b8d96f`
 
 ## Failure diagnosis and corrections
@@ -12,7 +12,7 @@ Previously validated code commit: `51479a388056a9042be19aba92cff7e158b8d96f`
 
 ## Historical successful hosted Windows evidence
 
-- Code commit: `51479a388056a9042be19aba92cff7e158b8d96f`
+- Code commit: `51479a388056a9042be19aba92cff7e158b8d96f`.
 - Run: https://github.com/khushifridayagent/skydive-local/actions/runs/50367993562
 - Job: https://github.com/khushifridayagent/skydive-local/actions/runs/50367993562/job/155387107423
 - Result: **SUCCESS** on a hosted Windows runner.
@@ -20,23 +20,22 @@ Previously validated code commit: `51479a388056a9042be19aba92cff7e158b8d96f`
 - Native smoke: **21 checks passed**, including preview-only, one-use approval, cancel, exact write/readback in the synthetic fixture, no replay, explicit undo, changed-binding refusal and closed-fixture refusal.
 - Separate-process fixture: **15 checks passed**, including unique process-scoped EDIT selection, wrong-text rejection, exact cross-process text, native EDIT class, ES_READONLY, zero-handle refusal, wrong-process refusal, unchanged repeat observation and exited-process refusal.
 
-## Current-head validation
+## Current-head hosted validation
 
-- Current PR head: `cecfcb502c4ef083be84b95ea98a5d3295b97c4c`.
-- Push run: https://github.com/khushifridayagent/skydive-local/actions/runs/50378570530
-- Job: `155424376847`, conclusion **failure**.
-- Failure occurred during `actions/checkout`: Windows runner could not connect to `github.com:443` on three fetch attempts. Core guard, native fixture and separate-process steps were skipped.
-- This is an infrastructure/network failure, not a failing native assertion. No retry was initiated.
-- Exact-head pull_request lookup returned no run. The earlier successful run is on an older commit and is not represented as current-head validation.
+- Exact PR head: `834d09b6087c5a921c748891b486826be62e2514`.
+- Push run: https://github.com/khushifridayagent/skydive-local/actions/runs/50551740709
+- Job: `155982147141`, conclusion **success**.
+- Checkout, existing core guard, existing native fixture checks and separate-process accessibility read all completed successfully.
+- The earlier checkout/network failure on commit `cecfcb502c4ef083be84b95ea98a5d3295b97c4c` remains historical and is superseded by this successful later exact-head run. No blind retry was used.
 
 ## Acceptance
 
-- [x] Earlier exact-head hosted Windows workflow passed.
-- [x] Core guard checks passed on the previously validated code commit.
-- [x] Native smoke passed on the previously validated code commit.
-- [x] Separate-process UIA/native read passed on the previously validated code commit.
-- [x] Negative identity and read-only checks refused on the previously validated code commit.
-- [ ] Current PR head hosted Windows workflow passes checkout and all native steps.
+- [x] Earlier hosted Windows native fixture passed.
+- [x] Core guard checks passed.
+- [x] Native smoke passed.
+- [x] Separate-process UIA/native read passed.
+- [x] Negative identity and read-only checks refused.
+- [x] Current PR head hosted Windows workflow passed checkout and all native steps.
 - [ ] Physical owner Windows device acceptance (separate from hosted runner).
 - [ ] Any broader desktop target separately specified and explicitly authorized.
 
