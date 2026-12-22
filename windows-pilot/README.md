@@ -2,7 +2,7 @@
 
 A **separate, unpublished native Windows candidate**. It opens two real Windows Forms windows: a controller and a synthetic text fixture. The controller can transform **one textbox that it created in its own process**, after showing the exact before/after text and receiving separate one-use approval. It does not move the pointer, inspect the screen, control another program, or connect to a model. It isn't an OpenAI product and doesn't reproduce OpenAI Skydive's speed or accuracy.
 
-**Verified so far:** C# 5 / .NET Framework 4.8 reference compilation for both startup paths, 57 guard checks on Linux, and rejection of a Linux launch. **Not yet verified:** opening or running the GUI on Windows, touchpad/keyboard behavior, or reliable fit at every display scale. Run [the Windows acceptance checklist](WINDOWS-ACCEPTANCE.md) before treating it as a working laptop release.
+**Hosted native Windows proof:** [GitHub Actions run 50611452870](https://github.com/khushifridayagent/skydive-local/actions/runs/50611452870) on commit `9599449f6cfc3040f067d062bd6ec9fd336d0118` passed 57 guard checks and 21 native WinForms smoke checks. The hosted runner created both native windows, observed real HWNDs, previewed without writing, performed a one-use approved write with exact readback, verified no replay, and performed separately approved undo. This is hosted Windows CI evidence, not the owner's physical laptop acceptance. Touchpad/keyboard behavior and display scaling on the intended device remain pending. Run [the physical Windows acceptance checklist](WINDOWS-ACCEPTANCE.md) before treating this as a working laptop release.
 
 ## Run on the intended Windows computer
 
