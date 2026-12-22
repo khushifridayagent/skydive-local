@@ -23,7 +23,7 @@ namespace SkydiveWriteFixture {
         Multiline = true,
         ScrollBars = ScrollBars.Vertical,
         Dock = DockStyle.Fill,
-        Text = "Synthetic note: before.\\r\\nSynthetic note: before."
+        Text = "Synthetic note: before." + Environment.NewLine + "Synthetic note: before."
       };
       box.TextChanged += delegate {
         Interlocked.Increment(ref epoch);
