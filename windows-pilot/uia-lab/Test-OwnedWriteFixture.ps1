@@ -104,7 +104,12 @@ try {
 
     $plan = $gate.Preview($adapter,[SkydiveNative.Gate]::TidyCommand)
     Check ($null -ne $plan -and $gate.Arm($plan,$adapter)) 'fresh preview can be approved'
-    Check ($gate.Commit($plan,$adapter).ToString() -eq 'Verified') 'cross-process write passes exact readback'
+    $writeResult = $gate.Commit($plan,$adapter).ToString()
+    $writeReadback = $adapter.Observe()
+    $readbackText = if ($null -eq $writeReadback) { '<null>' } else { $writeReadback.Text.Replace("`r",'<CR>').Replace("`n",'<LF>') }
+    $readbackEpoch = if ($null -eq $writeReadback) { '<null>' } else { $writeReadback.Stamp.Epoch }
+    Write-Host ("DIAGNOSTIC: commit={0}; expectedEpoch={1}; readbackEpoch={2}; expectedText=[{3}]; readbackText=[{4}]" -f $writeResult,$before.Stamp.Epoch,$readbackEpoch,$plan.After.Replace("`r",'<CR>').Replace("`n",'<LF>'),$readbackText)
+    Check ($writeResult -eq 'Verified') 'cross-process write passes exact readback'
     Check ($adapter.Observe().Text -ceq $plan.After) 'child contains exact approved result'
     Check ($gate.Commit($plan,$adapter).ToString() -eq 'Held') 'approval cannot be replayed'
     $undo = $gate.PreviewUndo($adapter)
