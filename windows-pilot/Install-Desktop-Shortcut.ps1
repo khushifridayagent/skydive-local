@@ -24,13 +24,30 @@ if (-not (Test-Path -LiteralPath $powerShellExe -PathType Leaf)) {
 }
 
 $linkPath = Join-Path ([IO.Path]::GetFullPath($DesktopPath)) 'Skydive Local.lnk'
+$expectedArgs = '-NoLogo -NoProfile -STA -File "' + $launcher + '"'
+if (Test-Path -LiteralPath $linkPath -PathType Leaf) {
+    $checkShell = $null
+    $existing = $null
+    try {
+        $checkShell = New-Object -ComObject WScript.Shell
+        $existing = $checkShell.CreateShortcut($linkPath)
+        $expectedTarget = [IO.Path]::GetFullPath($powerShellExe)
+        if (-not [string]::Equals([IO.Path]::GetFullPath($existing.TargetPath), $expectedTarget, [StringComparison]::OrdinalIgnoreCase) -or
+            -not [string]::Equals($existing.Arguments, $expectedArgs, [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'A same-named Desktop shortcut belongs to another target. It was left untouched.'
+        }
+    } finally {
+        if ($null -ne $existing) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($existing) }
+        if ($null -ne $checkShell) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($checkShell) }
+    }
+}
 $shell = $null
 $shortcut = $null
 try {
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut($linkPath)
     $shortcut.TargetPath = $powerShellExe
-    $shortcut.Arguments = '-NoLogo -NoProfile -STA -File "' + $launcher + '"'
+    $shortcut.Arguments = $expectedArgs
     $shortcut.WorkingDirectory = $PSScriptRoot
     $shortcut.Description = 'Start Skydive Local. Close its controller window to turn it off.'
     $shortcut.Save()
