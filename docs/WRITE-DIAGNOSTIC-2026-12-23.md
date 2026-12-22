@@ -16,6 +16,14 @@
 - [x] Existing core guard, native smoke and separate-process read checks passed in the diagnostic run.
 - [ ] Exact-head Windows CI after adapter correction.
 - [ ] Exact cross-process write/readback, replay refusal, separately approved undo, stale-binding refusal and timeout lock all pass.
+
+## Adapter correction result
+- Adapter pointer-buffer change: commit `9065918ec03d74c44c975700cd11d104dfbdefd3`.
+- Hosted Windows run: [51194436308](https://github.com/khushifridayagent/skydive-local/actions/runs/51194436308).
+- Core guard, native smoke and separate-process read steps passed; the explicit pointer probe and restore passed.
+- The guarded adapter write still failed exact readback: dispatch=true, LRESULT=1, Win32 error=0, epoch unchanged, and original text unchanged. The gate remained fail-closed.
+- Therefore the pointer-buffer probe is not yet a fix for the guarded adapter. Do not promote or retry the write. Next diagnosis must compare the adapter's actual target/control identity and message invocation against the direct probe, using a new isolated test.
+
 - [ ] Physical owner Windows laptop acceptance.
 - [ ] Separate explicit scope and consent for any broader desktop functionality.
 
