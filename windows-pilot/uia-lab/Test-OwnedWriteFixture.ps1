@@ -35,12 +35,12 @@ namespace Skydive {
       return SendText(hWnd, WM_SETTEXT, IntPtr.Zero, text,
         SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 1000, out result) != IntPtr.Zero;
     }
-    public static bool SetTextPointer(IntPtr hWnd, string text) {
+    public static bool SetTextPointer(IntPtr hWnd, string text, uint timeout) {
       IntPtr result;
       IntPtr buffer = Marshal.StringToHGlobalUni(text);
       try {
         return SendTextPointer(hWnd, WM_SETTEXT, IntPtr.Zero, buffer,
-          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 1000, out result) != IntPtr.Zero &&
+          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, timeout, out result) != IntPtr.Zero &&
           result != IntPtr.Zero;
       } finally { Marshal.FreeHGlobal(buffer); }
     }
@@ -105,10 +105,10 @@ try {
     Check ($before.Text -ceq $initial) 'exact initial text observed'
 
     $probeText = 'Synthetic note: explicit UTF-16 probe.'
-    Check ([Skydive.WriteFixtureMutation]::SetTextPointer($controlHandle,$probeText)) 'explicit UTF-16 WM_SETTEXT dispatch returns success'
+    Check ([Skydive.WriteFixtureMutation]::SetTextPointer($controlHandle,$probeText,500)) 'explicit UTF-16 WM_SETTEXT dispatch returns success'
     $probeRead = $adapter.Observe()
     Check ($null -ne $probeRead -and $probeRead.Text -ceq $probeText) 'explicit UTF-16 WM_SETTEXT exact readback'
-    Check ([Skydive.WriteFixtureMutation]::SetTextPointer($controlHandle,$initial)) 'explicit UTF-16 fixture restore dispatch returns success'
+    Check ([Skydive.WriteFixtureMutation]::SetTextPointer($controlHandle,$initial,500)) 'explicit UTF-16 fixture restore dispatch returns success'
     $probeRestore = $adapter.Observe()
     Check ($null -ne $probeRestore -and $probeRestore.Text -ceq $initial) 'explicit UTF-16 fixture restore exact readback'
 
