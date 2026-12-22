@@ -37,3 +37,11 @@ No merge, deployment, physical-device test or external-app write is claimed.
 - The subsequent `Gate.Commit -> TryReplace` path still returned `Uncertain`; dispatch=true, LRESULT=1, Win32 error=0, epoch unchanged and original text unchanged.
 - This narrows the difference to the guarded commit path or its exact payload/target preconditions, not the adapter's P/Invoke method in isolation.
 - Branch head after adding the input-text diagnostic is `a70cd1952db0c96945189dc785039a48573a4cef`; a run for that later head is still required before using the new diagnostic field.
+
+
+## Exact planned-payload comparison — 23 Dec 2026
+- [Windows run 51195665458](https://github.com/khushifridayagent/skydive-local/actions/runs/51195665458), tested commit `0731f9ccb51477e5024e18834bcd49eef00cc247`.
+- The explicit UTF-16 helper, same-adapter direct write, and same-adapter direct write of the exact planned payload all passed exact readback and restore.
+- The gated commit still failed. The diagnostic shows the adapter input equals the expected payload, but post-commit readback remains the original text; the gate returns `Uncertain` and locks.
+- This rules out the payload string, 500 ms timeout, and adapter P/Invoke in isolation. The remaining discrepancy is in the guarded commit/verification sequence or the observation/epoch contract.
+- No further write-path change is justified until the Gate's exact post-write observation and epoch predicate are instrumented in a separate test-only iteration.
