@@ -2,7 +2,9 @@
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-Add-Type -Path (Join-Path $PSScriptRoot '..\Pilot.Core.cs')
+$coreAssembly = Join-Path $env:TEMP ('SkydiveNative.Core.' + [Guid]::NewGuid().ToString('N') + '.dll')
+Add-Type -Path (Join-Path $PSScriptRoot '..\Pilot.Core.cs') -OutputAssembly $coreAssembly | Out-Null
+$env:SKYDIVE_CORE_ASSEMBLY = $coreAssembly
 . (Join-Path $PSScriptRoot 'Write-OwnedFixture.ps1')
 
 $count = 0
@@ -129,5 +131,7 @@ try {
 } finally {
     if (-not $proc.HasExited) { $proc.Kill(); [void]$proc.WaitForExit(5000) }
     $proc.Dispose()
+    Remove-Item Env:SKYDIVE_CORE_ASSEMBLY -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $coreAssembly) { Remove-Item -LiteralPath $coreAssembly -Force }
 }
 Write-Host "Cross-process writable fixture checks passed: $count"
