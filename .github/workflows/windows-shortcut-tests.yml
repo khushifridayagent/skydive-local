@@ -1,0 +1,24 @@
+name: Windows desktop shortcut tests
+
+on:
+  push:
+    paths:
+      - "windows-pilot/**"
+      - ".github/workflows/windows-shortcut-tests.yml"
+  pull_request:
+    paths:
+      - "windows-pilot/**"
+      - ".github/workflows/windows-shortcut-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  shortcut:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test desktop shortcut lifecycle
+        shell: powershell
+        run: .\windows-pilot\tests\test-desktop-shortcut.ps1
