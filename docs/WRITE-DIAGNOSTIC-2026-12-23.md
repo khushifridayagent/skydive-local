@@ -1,0 +1,22 @@
+# Skydive Local write-dispatch diagnosis — 2026-12-23
+
+## Exact hosted evidence
+- Prior adapter failure: [run 51194280030](https://github.com/khushifridayagent/skydive-local/actions/runs/51194280030), exact head `fd1f7e0a7f163c566869cf59fa3b7b638b4febd6`.
+- Core guard, native smoke and 15 separate-process read checks passed.
+- Original adapter write returned dispatch=true and LRESULT=1, Win32 error=0, but exact readback stayed unchanged and the epoch stayed at 1. The safety gate returned `Uncertain` and failed closed.
+- New isolated pointer probe in the same run passed: explicit `Marshal.StringToHGlobalUni` + `SendMessageTimeoutW` changed the child text, exact readback observed the change, and explicit restore also verified.
+
+## Implementation
+- The synthetic cross-process adapter now passes an explicitly allocated UTF-16 pointer to `SendMessageTimeoutW(WM_SETTEXT)` and frees it in a finally block.
+- The existing one-use approval, target identity, epoch, exact readback, no-retry and fail-closed behavior are unchanged.
+- The probe is a synthetic child-process fixture, not authorization to control arbitrary applications.
+
+## Acceptance
+- [x] Isolated pointer probe changed and restored exact child text.
+- [x] Existing core guard, native smoke and separate-process read checks passed in the diagnostic run.
+- [ ] Exact-head Windows CI after adapter correction.
+- [ ] Exact cross-process write/readback, replay refusal, separately approved undo, stale-binding refusal and timeout lock all pass.
+- [ ] Physical owner Windows laptop acceptance.
+- [ ] Separate explicit scope and consent for any broader desktop functionality.
+
+No merge, deployment, physical-device test or external-app write is claimed.
