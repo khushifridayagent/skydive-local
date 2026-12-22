@@ -120,6 +120,14 @@ try {
     $adapterProbeRestore = $adapter.Observe()
     Check ($null -ne $adapterProbeRestore -and $adapterProbeRestore.Text -ceq $initial) 'same-adapter direct restore exact readback'
 
+    $exactPlanText = 'Synthetic note: before.'
+    Check ($adapter.ProbeWrite($exactPlanText)) 'same-adapter exact planned payload dispatch succeeds'
+    $exactPlanRead = $adapter.Observe()
+    Check ($null -ne $exactPlanRead -and $exactPlanRead.Text -ceq $exactPlanText) 'same-adapter exact planned payload readback'
+    Check ($adapter.ProbeWrite($initial)) 'same-adapter exact payload restore dispatch succeeds'
+    $exactPlanRestore = $adapter.Observe()
+    Check ($null -ne $exactPlanRestore -and $exactPlanRestore.Text -ceq $initial) 'same-adapter exact payload restore readback'
+
     $gate = [SkydiveNative.Gate]::new()
     $plan = $gate.Preview($adapter,[SkydiveNative.Gate]::TidyCommand)
     Check ($null -ne $plan) 'preview created from observed content'
