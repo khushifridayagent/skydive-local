@@ -1,7 +1,7 @@
 name: Skydive cross-process accessibility fixture
 on:
   push:
-    branches: [lab/windows-uia-readonly, lab/windows-uia-diagnostic, lab/skydive-windows-priority-20261222]
+    branches: [lab/windows-uia-readonly, lab/windows-uia-diagnostic, lab/skydive-windows-priority-20261222, lab/skydive-priority-final-20261222]
 permissions:
   contents: read
 jobs:

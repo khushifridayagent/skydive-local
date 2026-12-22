@@ -1,7 +1,7 @@
 name: Skydive native Windows acceptance
 on:
   push:
-    branches: [lab/windows-native-acceptance, lab/skydive-windows-priority-20261222]
+    branches: [lab/windows-native-acceptance, lab/skydive-windows-priority-20261222, lab/skydive-priority-final-20261222]
 permissions:
   contents: read
 jobs:
@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - name: Verify local crest asset and offline references
         shell: powershell
-        run: .\\tests\\brand-smoke.ps1
+        run: .\tests\brand-smoke.ps1
       - name: Windows PowerShell core guard checks
         shell: powershell
         run: .\windows-pilot\tests\run-core.ps1
