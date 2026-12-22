@@ -57,3 +57,62 @@ These are **interpreter timings only**. They exclude file selection, user review
 ## Product gap
 
 The [reference announcement](https://openai.com/index/meet-skydive/) describes real-time computer use across apps. This release has no global shortcut, desktop overlay, screen vision, stream of cross-app input, speech-to-action model, learned planner or test against the original system. Those remain separate engineering and consent questions. The deliberate scope here is one inspectable document and one reviewable set of changes.
+
+
+## Native Windows fixture acceptance · 2026-12-19
+
+A separate synthetic WinForms fixture was exercised on a hosted Windows runner. This validates the native observation/approval harness only; it does **not** establish physical-laptop acceptance or authorize arbitrary desktop control.
+
+| Evidence | Result |
+| --- | --- |
+| GitHub Actions run | [50367993562](https://github.com/khushifridayagent/skydive-local/actions/runs/50367993562) |
+| Exact native job | [155387107423](https://github.com/khushifridayagent/skydive-local/actions/runs/50367993562/jobs/155387107423) |
+| Core guard checks | Passed |
+| Native smoke | 21 checks passed |
+| Separate-process fixture | 15 checks passed |
+| Native Windows + STA | Passed |
+| Preview without write | Passed |
+| One-use approval and cancellation | Passed |
+| Approved write and exact readback | Passed |
+| Undo and original restoration | Passed |
+| Changed binding, wrong PID, zero HWND, exited process | Refused |
+
+The runner's UI Automation snapshot showed the actual TextBox Name as `Synthetic note: verify the handoff.`, while the native class was `WindowsForms10.EDIT.app.0.1294d6_r9_ad1`. The bounded native reader then verified the exact process identity, EDIT class, read-only style and text. This evidence supersedes the earlier failed selector experiments.
+
+### Remaining physical-device gate
+
+- [ ] Run the documented offline browser workflow on the user's actual Windows laptop.
+- [ ] Verify browser/device compatibility, local file handling, keyboard/touchpad interruption and undo.
+- [ ] Verify microphone behavior only if the user elects to test it; otherwise keep voice off.
+- [ ] Do not enable cross-application or global desktop control based on this fixture result. Any such extension requires a separate explicit scope, consent surface, allowlist and positive/negative tests.
+
+
+## Cross-process write diagnostic · 2026-12-23
+
+The current Windows diagnostic run is **not accepted** for writable cross-process control:
+
+- [GitHub Actions run 51158630161](https://github.com/khushifridayagent/skydive-local/actions/runs/51158630161)
+- Exact job: 157997699611
+- Exact head: `1dfb0d166e26af4fedddd65e8eb9f6632daa5830`
+- 57 core guard checks, 21 native smoke checks, and 15 cross-process read checks passed.
+- The write fixture returned `Uncertain`; the child still contained the original text and its epoch remained unchanged. The fail-closed gate correctly locked and did not retry.
+
+A follow-up isolated diagnostics branch adds logging for the native `SendMessageTimeoutW(WM_SETTEXT)` dispatch return, LRESULT and last Win32 error:
+
+- [Draft diagnostic PR #4](https://github.com/khushifridayagent/skydive-local/pull/4)
+- Diagnostic head: `2a12ed2e37b771f6145c4bdd90537c4862ec5485`
+- Diagnostic implementation commit: `f8e59d3a35f5a2f911e907fb021f4d4f7d4f9d73`
+- Diagnostic test-output commit: `2a12ed2e37b771f6145c4bdd90537c4862ec5485`
+
+**No passing CI has yet been observed for the diagnostic head.** The draft PR is intentionally unmerged. Its diff includes inherited branch history (64 commits / 24 files), so it must be reconciled against `main` before any promotion; do not merge this PR as-is.
+
+### Remaining gates
+
+- [ ] Obtain exact-head Windows diagnostic CI and inspect dispatch/LRESULT/error values.
+- [ ] Fix only the proven write-dispatch defect; keep ambiguous outcomes fail-closed and never retry a write.
+- [ ] Pass the separate-process write, exact readback, undo and stale-binding tests.
+- [ ] Reconcile the branch diff against `main` before proposing a minimal PR.
+- [ ] Complete physical Windows laptop acceptance separately.
+- [ ] Any broader desktop functionality needs explicit scope and a dedicated permission/consent boundary.
+
+The native fixture does not authorize arbitrary cross-application control. The official [Windows and Mac setup guide](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) describes OpenAI's separate Skydive product, not this local implementation.
