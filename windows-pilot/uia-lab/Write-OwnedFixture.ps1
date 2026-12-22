@@ -20,13 +20,13 @@ function New-OwnedWriteAdapter {
         # guard assembly into the default load context first; otherwise .NET
         # Framework PowerShell may compile the adapter but fail while reflecting
         # its IFixedFixture/TargetObservation types from the random temp assembly.
-        $coreLoaded = [System.Reflection.Assembly]::LoadFrom($coreAssembly)
+        $coreLoaded = [System.Reflection.Assembly]::Load([System.IO.File]::ReadAllBytes($coreAssembly))
         $coreSimpleName = $coreLoaded.GetName().Name
         $resolver = {
             param($sender, $eventArgs)
             $requested = [System.Reflection.AssemblyName]::new($eventArgs.Name)
             if ($requested.Name -eq $coreSimpleName) {
-                return [System.Reflection.Assembly]::LoadFrom($coreAssembly)
+                return $coreLoaded
             }
             return $null
         }.GetNewClosure()
