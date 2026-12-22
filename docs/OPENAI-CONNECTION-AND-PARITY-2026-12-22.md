@@ -44,7 +44,7 @@ No API key has been configured and no OpenAI connection has been attempted. Ther
 
 ### Phase A — convenience and acceptance preparation
 - [x] Opt-in Desktop shortcut installer and safe remover for the existing Windows fixture pilot.
-- [ ] Windows CI for shortcut lifecycle.
+- [x] Windows CI for shortcut lifecycle — [run 51103832433](https://github.com/khushifridayagent/skydive-local/actions/runs/51103832433), job 157805808505, passed on tested code commit `b97f5c7370bd60fb635780ab9a5a7167bc1d9b2f`. Tests create, inspect, remove and preserve unrelated same-named shortcuts. Later head `9106c70b1422a4f741400ba285b8914e53533c94` adds documentation only.
 - [ ] Run existing 16-step physical Windows fixture checklist on the user's laptop.
 - [ ] Record device/runtime/DPI/performance and interruption results.
 
