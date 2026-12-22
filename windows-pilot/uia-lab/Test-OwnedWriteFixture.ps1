@@ -81,6 +81,9 @@ try {
     $controlHandle = [IntPtr]::new([long]$matches[0].Current.NativeWindowHandle)
     $adapter = New-OwnedWriteAdapter -Child $proc -RootHandle $rootHandle -ControlHandle $controlHandle
     Check ($null -ne ('Skydive.OwnedWriteAdapter' -as [type])) 'cross-process adapter loads with explicit framework and guard references'
+    $loadedCore = [System.Reflection.AppDomain]::CurrentDomain.GetAssemblies() |
+        Where-Object { $_.FullName -eq ([System.Reflection.Assembly]::LoadFrom($coreAssembly).FullName) }
+    Check ($null -ne $loadedCore) 'guard assembly identity resolves in the adapter load context'
     $before = $adapter.Observe()
     Check ($null -ne $before) 'fresh cross-process observation succeeds'
     Check ($before.Stamp.ProcessId -eq $proc.Id) 'observation binds child PID'
