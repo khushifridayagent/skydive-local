@@ -54,6 +54,7 @@ namespace Skydive {
     public bool LastDispatchSucceeded { get; private set; }
     public long LastDispatchResult { get; private set; }
     public int LastDispatchError { get; private set; }
+    public string LastDispatchText { get; private set; }
 
     [DllImport("user32.dll", SetLastError=true)]
     static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
@@ -163,6 +164,21 @@ namespace Skydive {
       return new TargetObservation(new TargetStamp(fixtureId,pid,root.ToInt64(),control.ToInt64(),first),text);
     }
 
+    public bool ProbeWrite(string text) {
+      if (String.IsNullOrEmpty(text) || text.Length > Gate.MaxText || !Bound()) return false;
+      IntPtr result;
+      IntPtr buffer = Marshal.StringToHGlobalUni(text);
+      try {
+        IntPtr dispatched = SetText(control,WM_SETTEXT,IntPtr.Zero,buffer,
+          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT,timeoutMs,out result);
+        LastDispatchSucceeded = dispatched != IntPtr.Zero;
+        LastDispatchResult = result.ToInt64();
+        LastDispatchError = Marshal.GetLastWin32Error();
+        LastDispatchText = text;
+        return dispatched != IntPtr.Zero && result != IntPtr.Zero;
+      } finally { Marshal.FreeHGlobal(buffer); }
+    }
+
     public WriteAttempt TryReplace(TargetObservation expected, string replacement) {
       if (expected == null || String.IsNullOrEmpty(replacement) || replacement.Length > Gate.MaxText)
         return WriteAttempt.Held;
@@ -173,6 +189,7 @@ namespace Skydive {
       // overload reported a successful dispatch but left the child text unchanged.
       // Once dispatch begins, the outcome remains uncertain until Gate performs
       // a fresh exact readback. Never retry a timed-out or ambiguous write.
+      LastDispatchText = replacement;
       IntPtr buffer = Marshal.StringToHGlobalUni(replacement);
       try {
         IntPtr dispatched = SetText(control,WM_SETTEXT,IntPtr.Zero,buffer,
