@@ -7,7 +7,15 @@ function New-OwnedWriteAdapter {
     if (-not ('Skydive.OwnedWriteAdapter' -as [type])) {
         $coreAssembly = $env:SKYDIVE_CORE_ASSEMBLY
         if (-not $coreAssembly -or -not (Test-Path -LiteralPath $coreAssembly)) { throw 'Core assembly reference is required.' }
-        Add-Type -ReferencedAssemblies @($coreAssembly) -TypeDefinition @'
+        # Supplying -ReferencedAssemblies replaces Add-Type's implicit references.
+        # Include the framework assemblies used by the guard contract explicitly.
+        $frameworkReferences = @(
+            [object].Assembly.Location,
+            [System.Diagnostics.Process].Assembly.Location,
+            [System.Linq.Enumerable].Assembly.Location
+        )
+        $references = @($frameworkReferences + $coreAssembly) | Select-Object -Unique
+        Add-Type -ErrorAction Stop -ReferencedAssemblies $references -TypeDefinition @'
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
