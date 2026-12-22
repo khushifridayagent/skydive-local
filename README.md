@@ -74,6 +74,8 @@ An assembled release may also include an optional `model/README.md` describing a
 
 ## More
 - [Windows desktop-engine decision and acceptance gates](docs/DESKTOP-ENGINE-DECISION-2026-12-22.md) — current Windows pilot status, candidate-engine decision and laptop validation criteria.
+- [Desktop shortcut controls](windows-pilot/SHORTCUTS.md) — opt-in one-click launcher and safe removal for the existing fixture pilot.
+- [Official Skydive parity and OpenAI connection boundary](docs/OPENAI-CONNECTION-AND-PARITY-2026-12-22.md) — capability ledger, connection modes and staged acceptance criteria.
 
 - [Reproduce the tests and see what the results mean](docs/VERIFICATION.md)
 - [Security model, limitations and safe extension rules](docs/SECURITY.md)
