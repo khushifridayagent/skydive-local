@@ -5,7 +5,9 @@ function New-OwnedWriteAdapter {
         [Parameter(Mandatory=$true)][IntPtr]$ControlHandle
     )
     if (-not ('Skydive.OwnedWriteAdapter' -as [type])) {
-        Add-Type -TypeDefinition @'
+        $coreAssembly = $env:SKYDIVE_CORE_ASSEMBLY
+        if (-not $coreAssembly -or -not (Test-Path -LiteralPath $coreAssembly)) { throw 'Core assembly reference is required.' }
+        Add-Type -ReferencedAssemblies @($coreAssembly) -TypeDefinition @'
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
