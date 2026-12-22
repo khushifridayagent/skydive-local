@@ -38,6 +38,7 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Runtime.InteropServices;
 using SkydiveNative;
 
 namespace Skydive {
@@ -51,6 +52,9 @@ namespace Skydive {
     readonly IntPtr root, control;
     readonly Guid fixtureId = Guid.NewGuid();
     readonly uint timeoutMs;
+    public bool LastDispatchSucceeded { get; private set; }
+    public long LastDispatchResult { get; private set; }
+    public int LastDispatchError { get; private set; }
 
     [DllImport("user32.dll", SetLastError=true)]
     static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
@@ -168,8 +172,11 @@ namespace Skydive {
       IntPtr ignored;
       // Once dispatch begins, its outcome is treated as uncertain until Gate
       // performs a fresh exact readback. Never retry a timed-out write.
-      SetText(control,WM_SETTEXT,IntPtr.Zero,replacement,
+      IntPtr dispatched = SetText(control,WM_SETTEXT,IntPtr.Zero,replacement,
         SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT,timeoutMs,out ignored);
+      LastDispatchSucceeded = dispatched != IntPtr.Zero;
+      LastDispatchResult = ignored.ToInt64();
+      LastDispatchError = Marshal.GetLastWin32Error();
       return WriteAttempt.Attempted;
     }
   }
