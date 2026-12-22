@@ -1,7 +1,10 @@
 #requires -Version 5.1
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-Add-Type -TypeDefinition @'
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+$formsAssembly = [System.Windows.Forms.Form].Assembly.Location
+$drawingAssembly = [System.Drawing.Bitmap].Assembly.Location
+Add-Type -ReferencedAssemblies @($formsAssembly,$drawingAssembly) -TypeDefinition @'
 using System;
 using System.Threading;
 using System.Windows.Forms;
@@ -20,7 +23,7 @@ namespace SkydiveWriteFixture {
         Multiline = true,
         ScrollBars = ScrollBars.Vertical,
         Dock = DockStyle.Fill,
-        Text = "Synthetic note: before.\r\nSynthetic note: before."
+        Text = "Synthetic note: before.\\r\\nSynthetic note: before."
       };
       box.TextChanged += delegate {
         Interlocked.Increment(ref epoch);
