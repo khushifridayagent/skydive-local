@@ -1,7 +1,7 @@
 name: Skydive cross-process accessibility fixture
 on:
   push:
-    branches: [lab/windows-uia-readonly, lab/windows-uia-diagnostic]
+    branches: [lab/windows-uia-readonly, lab/windows-uia-diagnostic, lab/skydive-crossprocess-write-20261222]
 permissions:
   contents: read
 jobs:
@@ -24,4 +24,9 @@ jobs:
         shell: powershell
         run: |
           powershell.exe -NoLogo -NoProfile -MTA -File .\windows-pilot\uia-lab\Test-OwnedFixture.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Cross-process writable synthetic fixture
+        shell: powershell
+        run: |
+          powershell.exe -NoLogo -NoProfile -MTA -File .\windows-pilot\uia-lab\Test-OwnedWriteFixture.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
