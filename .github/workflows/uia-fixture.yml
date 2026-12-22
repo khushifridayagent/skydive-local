@@ -4,6 +4,10 @@ on:
     branches: [lab/windows-uia-readonly, lab/windows-uia-diagnostic, lab/skydive-crossprocess-write-20261222]
     paths:
       - 'windows-pilot/uia-lab/accept-write-fixture.txt'
+      - 'windows-pilot/uia-lab/Write-OwnedFixture.ps1'
+      - 'windows-pilot/uia-lab/Test-OwnedWriteFixture.ps1'
+      - 'windows-pilot/Pilot.Core.cs'
+      - '.github/workflows/uia-fixture.yml'
 permissions:
   contents: read
 jobs:
