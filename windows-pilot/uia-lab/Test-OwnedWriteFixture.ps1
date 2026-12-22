@@ -82,7 +82,7 @@ try {
     $adapter = New-OwnedWriteAdapter -Child $proc -RootHandle $rootHandle -ControlHandle $controlHandle
     Check ($null -ne ('Skydive.OwnedWriteAdapter' -as [type])) 'cross-process adapter loads with explicit framework and guard references'
     $coreIdentity = [System.Reflection.AssemblyName]::GetAssemblyName($coreAssembly).FullName
-    $loadedCore = [System.Reflection.AppDomain]::CurrentDomain.GetAssemblies() |
+    $loadedCore = [System.AppDomain]::CurrentDomain.GetAssemblies() |
         Where-Object { $_.FullName -eq $coreIdentity }
     Check ($null -ne $loadedCore) 'guard assembly identity resolves in the adapter load context'
     $before = $adapter.Observe()
