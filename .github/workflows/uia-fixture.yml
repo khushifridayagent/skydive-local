@@ -2,6 +2,8 @@ name: Skydive cross-process accessibility fixture
 on:
   push:
     branches: [lab/windows-uia-readonly, lab/windows-uia-diagnostic, lab/skydive-crossprocess-write-20261222]
+    paths:
+      - 'windows-pilot/uia-lab/accept-write-fixture.txt'
 permissions:
   contents: read
 jobs:
