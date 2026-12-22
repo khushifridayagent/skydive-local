@@ -7,7 +7,7 @@
 
 Skydive Local is an independent project. It cannot become the proprietary OpenAI Skydive client by renaming it, and the GPT-6.1 Terra Skydive real-time inference stack is not exposed as a public SDK or API endpoint. Do not copy reverse-engineered protocols or claim to connect to the official app internally.
 
-OpenAI's official Skydive is now documented for both macOS and Windows. The official Windows Help Center setup says to open the ChatGPT desktop app, choose Skydive in the sidebar, and complete its setup. On Windows, later settings are available from the Skydive taskbar menu. On Mac, screen recording, accessibility/device-control and microphone grants are separate.
+OpenAI's official Skydive is now documented for both macOS and Windows; OpenAI announced Windows availability on 18 December 2026. The official Windows Help Center setup says to open the ChatGPT desktop app, choose Skydive in the sidebar, and complete its setup. On Windows, later settings are available from the Skydive taskbar menu. On Mac, screen recording, accessibility/device-control and microphone grants are separate. The current Help Center lists Pro 100/200/500 (outside EEA/UK/Switzerland) and Business Premium as regular access; its holiday promotion lists eligible Plus users for up to 60 minutes per week in supported regions. Free is not listed in the current eligibility section, so do not assume a Free account can use the official feature. Verify the account's live sidebar/offer rather than relying on a rollout assumption.
 
 Sources:
 - https://openai.com/index/meet-skydive/
