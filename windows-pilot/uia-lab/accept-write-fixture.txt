@@ -1,1 +1,1 @@
-Trigger marker for the completed isolated cross-process writable fixture source tree, revision 2. No real desktop target is enabled.
+Trigger marker for cross-process writable fixture acceptance revision 3; diagnostic output is enabled for child startup.
