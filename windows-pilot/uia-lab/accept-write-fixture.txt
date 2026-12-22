@@ -1,1 +1,1 @@
-Trigger marker for cross-process writable fixture acceptance revision 3; diagnostic output is enabled for child startup.
+Trigger marker for cross-process writable fixture acceptance revision 4; suppress the non-actionable Add-Type warning.
