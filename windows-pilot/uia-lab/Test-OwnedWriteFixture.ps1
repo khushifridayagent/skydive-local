@@ -80,6 +80,7 @@ try {
     Check ($matches.Count -eq 1) 'one unique non-password EDIT control belongs to the child'
     $controlHandle = [IntPtr]::new([long]$matches[0].Current.NativeWindowHandle)
     $adapter = New-OwnedWriteAdapter -Child $proc -RootHandle $rootHandle -ControlHandle $controlHandle
+    Check ($null -ne ('Skydive.OwnedWriteAdapter' -as [type])) 'cross-process adapter loads with explicit framework and guard references'
     $before = $adapter.Observe()
     Check ($null -ne $before) 'fresh cross-process observation succeeds'
     Check ($before.Stamp.ProcessId -eq $proc.Id) 'observation binds child PID'
