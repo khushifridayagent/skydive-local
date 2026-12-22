@@ -1,7 +1,7 @@
 name: Skydive cross-process accessibility fixture
 on:
   push:
-    branches: [lab/windows-uia-readonly, lab/windows-uia-diagnostic, lab/skydive-crossprocess-write-20261222, lab/skydive-crossprocess-loader-fix-20261222, lab/skydive-write-readback-diagnostics-20261223, lab/skydive-wm-settext-pointer-probe-20261223, lab/skydive-wm-timeout-probe-20261223]
+    branches: [lab/windows-uia-readonly, lab/windows-uia-diagnostic, lab/skydive-crossprocess-write-20261222, lab/skydive-crossprocess-loader-fix-20261222, lab/skydive-write-readback-diagnostics-20261223, lab/skydive-wm-settext-pointer-probe-20261223, lab/skydive-wm-timeout-probe-20261223, lab/skydive-adapter-path-probe-20261223]
     paths:
       - 'windows-pilot/uia-lab/accept-write-fixture.txt'
       - 'windows-pilot/uia-lab/Write-OwnedFixture.ps1'
