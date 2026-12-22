@@ -108,7 +108,7 @@ try {
     $writeReadback = $adapter.Observe()
     $readbackText = if ($null -eq $writeReadback) { '<null>' } else { $writeReadback.Text.Replace("`r",'<CR>').Replace("`n",'<LF>') }
     $readbackEpoch = if ($null -eq $writeReadback) { '<null>' } else { $writeReadback.Stamp.Epoch }
-    Write-Host ("DIAGNOSTIC: commit={0}; expectedEpoch={1}; readbackEpoch={2}; expectedText=[{3}]; readbackText=[{4}]" -f $writeResult,$before.Stamp.Epoch,$readbackEpoch,$plan.After.Replace("`r",'<CR>').Replace("`n",'<LF>'),$readbackText)
+    Write-Host ("DIAGNOSTIC: commit={0}; dispatch={1}; lresult={2}; win32error={3}; expectedEpoch={4}; readbackEpoch={5}; expectedText=[{6}]; readbackText=[{7}]" -f $writeResult,$adapter.LastDispatchSucceeded,$adapter.LastDispatchResult,$adapter.LastDispatchError,$before.Stamp.Epoch,$readbackEpoch,$plan.After.Replace("`r",'<CR>').Replace("`n",'<LF>'),$readbackText)
     Check ($writeResult -eq 'Verified') 'cross-process write passes exact readback'
     Check ($adapter.Observe().Text -ceq $plan.After) 'child contains exact approved result'
     Check ($gate.Commit($plan,$adapter).ToString() -eq 'Held') 'approval cannot be replayed'
