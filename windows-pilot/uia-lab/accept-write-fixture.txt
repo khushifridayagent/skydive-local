@@ -1,0 +1,1 @@
+This file is the explicit trigger for the isolated cross-process writable synthetic fixture acceptance workflow. It does not enable desktop access or authorize any real application writes.
