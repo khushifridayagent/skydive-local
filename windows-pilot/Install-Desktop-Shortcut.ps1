@@ -25,6 +25,7 @@ if (-not (Test-Path -LiteralPath $powerShellExe -PathType Leaf)) {
 
 $linkPath = Join-Path ([IO.Path]::GetFullPath($DesktopPath)) 'Skydive Local.lnk'
 $shell = $null
+$shortcut = $null
 try {
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut($linkPath)
