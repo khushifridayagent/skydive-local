@@ -46,12 +46,20 @@ $si.Arguments = '-NoLogo -NoProfile -NonInteractive -STA -File "' + (Join-Path $
 $si.UseShellExecute = $false
 $si.CreateNoWindow = $true
 $si.RedirectStandardOutput = $true
+$si.RedirectStandardError = $true
 $proc = [System.Diagnostics.Process]::Start($si)
 try {
+    $stderr = $proc.StandardError.ReadToEndAsync()
     $line = $proc.StandardOutput.ReadLineAsync()
-    Check ($line.Wait(20000)) 'writable child reports root HWND'
-    Check ($line.Result -match '^[1-9][0-9]{0,18}$') 'root HWND is a positive native handle'
-    $rootHandle = [IntPtr]::new([long]$line.Result)
+    Check ($line.Wait(20000)) 'writable child reports its root HWND within deadline'
+    $rootText = $line.Result
+    if ($rootText -notmatch '^[1-9][0-9]{0,18}$') {
+        if ($proc.HasExited) { [void]$stderr.Wait(2000) }
+        $diagnostic = if ($stderr.IsCompleted) { $stderr.Result } else { 'child stderr not complete' }
+        throw "FAIL: child did not emit a positive HWND; stdout=[$rootText]; stderr=[$diagnostic]"
+    }
+    Check $true 'root HWND is a positive native handle'
+    $rootHandle = [IntPtr]::new([long]$rootText)
     Check ($proc.Id -ne $PID) 'writable fixture is a separate process'
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($rootHandle)
     Check ($null -ne $root -and $root.Current.ProcessId -eq $proc.Id) 'root is bound to the child PID'
