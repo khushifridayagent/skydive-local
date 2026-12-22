@@ -1,7 +1,7 @@
 name: Skydive native Windows acceptance
 on:
   push:
-    branches: [lab/windows-native-acceptance]
+    branches: [lab/windows-native-acceptance, lab/skydive-windows-priority-20261222]
 permissions:
   contents: read
 jobs:

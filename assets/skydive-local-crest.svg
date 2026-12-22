@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">Skydive Local original crest</title>
+<defs>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#87949b"/><stop offset=".48" stop-color="#202a32"/><stop offset="1" stop-color="#080d12"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a6"/><stop offset=".45" stop-color="#e4ad3d"/><stop offset="1" stop-color="#71420d"/></linearGradient>
+  <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7564"/><stop offset=".5" stop-color="#d52e32"/><stop offset="1" stop-color="#64121b"/></linearGradient>
+  <linearGradient id="cyan" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e0ffff"/><stop offset=".45" stop-color="#35eaff"/><stop offset="1" stop-color="#087baf"/></linearGradient>
+</defs>
+<path d="M64 5 82 24 122 43 109 75 64 124 19 75 6 43 46 24Z" fill="#0a1118" stroke="url(#gold)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M45 27 28 43 9 46 19 69 48 83 56 61Z" fill="url(#metal)" stroke="#a8b5bc" stroke-width="1.5"/>
+<path d="M83 27 100 43 119 46 109 69 80 83 72 61Z" fill="url(#metal)" stroke="#a8b5bc" stroke-width="1.5"/>
+<path d="M9 47 31 54 49 72 26 67 15 61Z" fill="url(#red)" stroke="#ff8274" stroke-width="1"/>
+<path d="M119 47 97 54 79 72 102 67 113 61Z" fill="url(#red)" stroke="#ff8274" stroke-width="1"/>
+<path d="M64 10 81 29 70 52 64 59 58 52 47 29Z" fill="url(#gold)" stroke="#fff0ae" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M64 43 91 69 64 113 37 69Z" fill="url(#metal)" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M64 54 80 70 64 88 48 70Z" fill="#071c2a" stroke="#20d9f4" stroke-width="2"/>
+<path d="M64 59 74 70 64 81 54 70Z" fill="url(#cyan)" stroke="#d6ffff" stroke-width="1"/>
+<path d="M64 88 64 115" stroke="url(#red)" stroke-width="3" stroke-linecap="round"/>
+<path d="M30 80 47 88 53 99 40 95Z M98 80 81 88 75 99 88 95Z" fill="url(#gold)" stroke="#ffe39a" stroke-width="1"/>
+</svg>

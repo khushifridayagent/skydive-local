@@ -38,6 +38,7 @@ button.text-button:not(:disabled) { color: var(--teal); }
 .mast, .intro, .hintline, .paper-head, .paper-foot, .review, footer, .stop-strip, .dialog-head { justify-content: space-between; }
 .mast { border-bottom: 1px solid var(--stroke); padding: 15px max(4vw, (100vw - 1220px) / 2); gap: 14px; }
 .brand { gap: 10px; }
+.brand-mark { width: 42px; height: 42px; flex: 0 0 42px; object-fit: contain; }
 .brand h1 { font-size: 1.4rem; font-weight: 720; letter-spacing: -.06em; }
 .brand h1 span { margin-left: 7px; font-weight: 420; color: var(--muted); letter-spacing: -.03em; }
 .mast-actions { gap: 25px; }
