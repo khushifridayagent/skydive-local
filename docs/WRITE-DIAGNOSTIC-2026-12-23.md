@@ -28,3 +28,12 @@
 - [ ] Separate explicit scope and consent for any broader desktop functionality.
 
 No merge, deployment, physical-device test or external-app write is claimed.
+
+
+## Same-adapter comparison — 23 Dec 2026
+- [Windows run 51195147991](https://github.com/khushifridayagent/skydive-local/actions/runs/51195147991), tested commit `3d7f3ac6f4095a4e5a5293fe31d9e659e2697527`.
+- Explicit UTF-16 helper write and restore passed exact readback.
+- The same `OwnedWriteAdapter` instance's direct probe write and restore also passed exact readback.
+- The subsequent `Gate.Commit -> TryReplace` path still returned `Uncertain`; dispatch=true, LRESULT=1, Win32 error=0, epoch unchanged and original text unchanged.
+- This narrows the difference to the guarded commit path or its exact payload/target preconditions, not the adapter's P/Invoke method in isolation.
+- Branch head after adding the input-text diagnostic is `a70cd1952db0c96945189dc785039a48573a4cef`; a run for that later head is still required before using the new diagnostic field.
