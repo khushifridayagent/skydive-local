@@ -25,12 +25,24 @@ namespace Skydive {
     static extern IntPtr SendText(IntPtr hWnd, uint msg, IntPtr wParam, string text,
       uint flags, uint timeout, out IntPtr result);
     [DllImport("user32.dll", EntryPoint="SendMessageTimeoutW", ExactSpelling=true, SetLastError=true)]
+    static extern IntPtr SendTextPointer(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr text,
+      uint flags, uint timeout, out IntPtr result);
+    [DllImport("user32.dll", EntryPoint="SendMessageTimeoutW", ExactSpelling=true, SetLastError=true)]
     static extern IntPtr SendSignal(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam,
       uint flags, uint timeout, out IntPtr result);
     public static bool SetText(IntPtr hWnd, string text) {
       IntPtr result;
       return SendText(hWnd, WM_SETTEXT, IntPtr.Zero, text,
         SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 1000, out result) != IntPtr.Zero;
+    }
+    public static bool SetTextPointer(IntPtr hWnd, string text) {
+      IntPtr result;
+      IntPtr buffer = Marshal.StringToHGlobalUni(text);
+      try {
+        return SendTextPointer(hWnd, WM_SETTEXT, IntPtr.Zero, buffer,
+          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 1000, out result) != IntPtr.Zero &&
+          result != IntPtr.Zero;
+      } finally { Marshal.FreeHGlobal(buffer); }
     }
     public static bool ArmReadbackTimeout(IntPtr root) {
       IntPtr result;
@@ -91,6 +103,14 @@ try {
     Check ($before.Stamp.WindowHandle -eq $rootHandle.ToInt64()) 'observation binds root HWND'
     Check ($before.Stamp.ControlHandle -eq $controlHandle.ToInt64()) 'observation binds control HWND'
     Check ($before.Text -ceq $initial) 'exact initial text observed'
+
+    $probeText = 'Synthetic note: explicit UTF-16 probe.'
+    Check ([Skydive.WriteFixtureMutation]::SetTextPointer($controlHandle,$probeText)) 'explicit UTF-16 WM_SETTEXT dispatch returns success'
+    $probeRead = $adapter.Observe()
+    Check ($null -ne $probeRead -and $probeRead.Text -ceq $probeText) 'explicit UTF-16 WM_SETTEXT exact readback'
+    Check ([Skydive.WriteFixtureMutation]::SetTextPointer($controlHandle,$initial)) 'explicit UTF-16 fixture restore dispatch returns success'
+    $probeRestore = $adapter.Observe()
+    Check ($null -ne $probeRestore -and $probeRestore.Text -ceq $initial) 'explicit UTF-16 fixture restore exact readback'
 
     $gate = [SkydiveNative.Gate]::new()
     $plan = $gate.Preview($adapter,[SkydiveNative.Gate]::TidyCommand)
