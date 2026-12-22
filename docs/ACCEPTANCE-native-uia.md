@@ -42,3 +42,20 @@ Previously validated code commit: `51479a388056a9042be19aba92cff7e158b8d96f`
 ## Boundary
 
 This is a synthetic fixture proof only. It does not establish physical-device behavior, general task accuracy, arbitrary external-app control, background autonomy, microphone operation, or authorization to access personal files or applications. Keep the PR draft; no merge or deployment. Do not weaken target identity, consent, exact-readback, stop or undo gates.
+
+
+## Later exact-head verification — 2026-12-22
+- Current branch head verified through GitHub branch API: `04bd09972bcb952873c66c0c55c6f8fe8fd3ebf8`.
+- Exact hosted Windows run: [50573892814](https://github.com/khushifridayagent/skydive-local/actions/runs/50573892814).
+- Job: `156051794189`; conclusion: SUCCESS.
+- The exact-head run repeated all three stages: 57 core guard checks, 21 native smoke checks, and 15 separate-process read-only checks. The final step verified a unique process-scoped EDIT selector, wrong accessible text rejection, exact cross-process text, native EDIT class, read-only style, zero-handle and wrong-process refusal, unchanged repeat observation, and refusal after the child exited.
+- This supersedes the earlier exact-head run receipt above for the read-only milestone. No production merge, physical-device test or general desktop permission was performed.
+
+## Next controlled desktop milestone
+- [ ] Keep the next implementation on a new isolated branch from the verified read-only head.
+- [ ] Add a separate writable synthetic child process; do not reuse the read-only fixture.
+- [ ] Reuse the existing one-use preview/approval/commit gate; bind consent to child PID, root HWND, control HWND, observed content and freshness epoch.
+- [ ] Prove edit-then-revert invalidates approval, changed/recycled handles hold, timeout or ambiguous readback locks the adapter, and exact readback plus separate undo are required.
+- [ ] Run the full native Windows workflow on the exact branch head before considering any app-specific adapter.
+- [ ] Keep arbitrary applications, passwords, payment, deletion, messaging and elevated actions unsupported.
+- [ ] Physical Windows device acceptance remains an owner-device step; hosted Windows CI is not a substitute.
