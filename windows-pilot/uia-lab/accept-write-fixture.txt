@@ -1,1 +1,1 @@
-Trigger marker for cross-process writable fixture acceptance revision 4; suppress the non-actionable Add-Type warning.
+Trigger marker for cross-process writable fixture acceptance revision 5; adapter now references the compiled core safety gate.
