@@ -112,6 +112,14 @@ try {
     $probeRestore = $adapter.Observe()
     Check ($null -ne $probeRestore -and $probeRestore.Text -ceq $initial) 'explicit UTF-16 fixture restore exact readback'
 
+    $adapterProbeText = 'Synthetic note: same-adapter probe.'
+    Check ($adapter.ProbeWrite($adapterProbeText)) 'same-adapter direct write dispatch succeeds'
+    $adapterProbeRead = $adapter.Observe()
+    Check ($null -ne $adapterProbeRead -and $adapterProbeRead.Text -ceq $adapterProbeText) 'same-adapter direct write exact readback'
+    Check ($adapter.ProbeWrite($initial)) 'same-adapter direct restore dispatch succeeds'
+    $adapterProbeRestore = $adapter.Observe()
+    Check ($null -ne $adapterProbeRestore -and $adapterProbeRestore.Text -ceq $initial) 'same-adapter direct restore exact readback'
+
     $gate = [SkydiveNative.Gate]::new()
     $plan = $gate.Preview($adapter,[SkydiveNative.Gate]::TidyCommand)
     Check ($null -ne $plan) 'preview created from observed content'
