@@ -68,8 +68,8 @@ namespace Skydive {
     [DllImport("user32.dll", EntryPoint="SendMessageTimeoutW", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
     static extern IntPtr SendText(IntPtr hWnd, uint msg, IntPtr wParam, StringBuilder text,
       uint flags, uint timeout, out IntPtr result);
-    [DllImport("user32.dll", EntryPoint="SendMessageTimeoutW", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
-    static extern IntPtr SetText(IntPtr hWnd, uint msg, IntPtr wParam, string text,
+    [DllImport("user32.dll", EntryPoint="SendMessageTimeoutW", ExactSpelling=true, SetLastError=true)]
+    static extern IntPtr SetText(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr text,
       uint flags, uint timeout, out IntPtr result);
     [DllImport("user32.dll", EntryPoint="SendMessageTimeoutW", ExactSpelling=true, SetLastError=true)]
     static extern IntPtr Signal(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam,
@@ -169,13 +169,18 @@ namespace Skydive {
       TargetObservation current = Observe();
       if (!Same(expected,current)) return WriteAttempt.Held;
       IntPtr ignored;
-      // Once dispatch begins, its outcome is treated as uncertain until Gate
-      // performs a fresh exact readback. Never retry a timed-out write.
-      IntPtr dispatched = SetText(control,WM_SETTEXT,IntPtr.Zero,replacement,
-        SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT,timeoutMs,out ignored);
-      LastDispatchSucceeded = dispatched != IntPtr.Zero;
-      LastDispatchResult = ignored.ToInt64();
-      LastDispatchError = Marshal.GetLastWin32Error();
+      // Pass an explicitly allocated UTF-16 buffer. The managed-string P/Invoke
+      // overload reported a successful dispatch but left the child text unchanged.
+      // Once dispatch begins, the outcome remains uncertain until Gate performs
+      // a fresh exact readback. Never retry a timed-out or ambiguous write.
+      IntPtr buffer = Marshal.StringToHGlobalUni(replacement);
+      try {
+        IntPtr dispatched = SetText(control,WM_SETTEXT,IntPtr.Zero,buffer,
+          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT,timeoutMs,out ignored);
+        LastDispatchSucceeded = dispatched != IntPtr.Zero;
+        LastDispatchResult = ignored.ToInt64();
+        LastDispatchError = Marshal.GetLastWin32Error();
+      } finally { Marshal.FreeHGlobal(buffer); }
       return WriteAttempt.Attempted;
     }
   }
