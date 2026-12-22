@@ -73,6 +73,7 @@ In PowerShell use `Get-Content -Raw .\examples\handoff.txt | node .\cli.js "extr
 An assembled release may also include an optional `model/README.md` describing a standalone local command *proposal* tool. The browser workbench never contacts a language model. Never give a model a password, private document or authority to run its own suggestions.
 
 ## More
+- [Windows desktop-engine decision and acceptance gates](docs/DESKTOP-ENGINE-DECISION-2026-12-22.md) — current Windows pilot status, candidate-engine decision and laptop validation criteria.
 
 - [Reproduce the tests and see what the results mean](docs/VERIFICATION.md)
 - [Security model, limitations and safe extension rules](docs/SECURITY.md)
