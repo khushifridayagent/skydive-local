@@ -37,6 +37,11 @@ Adoption constraints:
 - **OpenSkydive:** its own README says it was built from static analysis of OpenAI's proprietary Skydive application. Do not use it as the foundation or copy its reverse-engineered protocol.
 - **Doomsday:** no verifiable open-source desktop-agent/model repository by this exact name was found in this review. Iron Man/JARVIS is a visual/theme reference in community coverage and ZEHEN branding, not a model family.
 
+### Additional benchmark reference: Agent S / Agent S3
+Repository: https://github.com/simular-ai/Agent-S
+
+Agent S is another serious comparison point: its public project documents Windows 10/11 x64 support, local Ollama operation, and an approval-driven Windows desktop workflow. Agent S3 reports 72.6% on OSWorld, but that is the upstream benchmark result for Agent S3—not a measured result for this project's Windows app. The Windows app is still described as a native first increment; its private Linux VM requires Hyper-V and hands-on Windows verification. Keep it as an evaluation/reference candidate, not an assumed drop-in replacement.
+
 ## Architecture to preserve
 1. Keep the existing deterministic document workbench as the zero-key, no-network fallback.
 2. Keep the existing native consent gate and separate-process identity checks.
