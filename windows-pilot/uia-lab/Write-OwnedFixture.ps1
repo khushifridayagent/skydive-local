@@ -15,7 +15,8 @@ function New-OwnedWriteAdapter {
             [System.Linq.Enumerable].Assembly.Location
         )
         $references = @($frameworkReferences + $coreAssembly) | Select-Object -Unique
-        Add-Type -ErrorAction Stop -ReferencedAssemblies $references -TypeDefinition @'
+        try {
+            Add-Type -ErrorAction Stop -ReferencedAssemblies $references -TypeDefinition @'
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -157,6 +158,12 @@ namespace Skydive {
   }
 }
 '@
+        } catch [System.Reflection.ReflectionTypeLoadException] {
+            foreach ($loaderException in $_.Exception.LoaderExceptions) {
+                Write-Host ("Adapter reference load failure: " + $loaderException.GetType().FullName + ": " + $loaderException.Message)
+            }
+            throw
+        }
     }
     return [Skydive.OwnedWriteAdapter]::new($Child.Id,$RootHandle,$ControlHandle,500)
 }
