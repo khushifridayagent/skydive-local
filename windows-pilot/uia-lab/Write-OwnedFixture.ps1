@@ -15,6 +15,23 @@ function New-OwnedWriteAdapter {
             [System.Linq.Enumerable].Assembly.Location
         )
         $references = @($frameworkReferences + $coreAssembly) | Select-Object -Unique
+
+        # Add-Type emits the adapter into a dynamic assembly. Load the referenced
+        # guard assembly into the default load context first; otherwise .NET
+        # Framework PowerShell may compile the adapter but fail while reflecting
+        # its IFixedFixture/TargetObservation types from the random temp assembly.
+        $coreLoaded = [System.Reflection.Assembly]::LoadFrom($coreAssembly)
+        $coreSimpleName = $coreLoaded.GetName().Name
+        $resolver = {
+            param($sender, $eventArgs)
+            $requested = [System.Reflection.AssemblyName]::new($eventArgs.Name)
+            if ($requested.Name -eq $coreSimpleName) {
+                return [System.Reflection.Assembly]::LoadFrom($coreAssembly)
+            }
+            return $null
+        }.GetNewClosure()
+        $resolveHandler = [System.ResolveEventHandler]$resolver
+        [AppDomain]::CurrentDomain.add_AssemblyResolve($resolveHandler)
         try {
             Add-Type -ErrorAction Stop -ReferencedAssemblies $references -TypeDefinition @'
 using System;
@@ -163,6 +180,8 @@ namespace Skydive {
                 Write-Host ("Adapter reference load failure: " + $loaderException.GetType().FullName + ": " + $loaderException.Message)
             }
             throw
+        } finally {
+            [AppDomain]::CurrentDomain.remove_AssemblyResolve($resolveHandler)
         }
     }
     return [Skydive.OwnedWriteAdapter]::new($Child.Id,$RootHandle,$ControlHandle,500)
