@@ -1,0 +1,27 @@
+name: Skydive cross-process accessibility fixture
+on:
+  push:
+    branches: [lab/windows-uia-readonly, lab/windows-uia-diagnostic]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Existing core guard checks
+        shell: powershell
+        run: .\windows-pilot\tests\run-core.ps1
+      - name: Existing native fixture checks
+        shell: powershell
+        run: |
+          powershell.exe -NoLogo -NoProfile -STA -File .\windows-pilot\tests\run-native-smoke.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Separate process accessibility read
+        shell: powershell
+        run: |
+          powershell.exe -NoLogo -NoProfile -MTA -File .\windows-pilot\uia-lab\Test-OwnedFixture.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
