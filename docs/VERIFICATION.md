@@ -59,22 +59,23 @@ These are **interpreter timings only**. They exclude file selection, user review
 The [reference announcement](https://openai.com/index/meet-skydive/) describes real-time computer use across apps. This release has no global shortcut, desktop overlay, screen vision, stream of cross-app input, speech-to-action model, learned planner or test against the original system. Those remain separate engineering and consent questions. The deliberate scope here is one inspectable document and one reviewable set of changes.
 
 
-## Native Windows pilot — exact hosted run (2026-12-16)
+## Native Windows pilot — current hosted evidence (2026-12-24)
 
 This is a separate native Windows pilot surface, not the local document-workbench checks above.
 
 - Branch: `lab/windows-native-acceptance`
-- Tested implementation commit: `f9e17c2c288d49127e284f451211e8b37d024bf6`
-- GitHub Actions run: [49792612989](https://github.com/khushifridayagent/skydive-local/actions/runs/49792612989)
-- Exact Windows job: `153403784778`
-- Result: job completed successfully.
+- Current PR implementation head recorded in the PR: `de509ede880db9d258cddf39bd7373dce12e2f68`
+- Native Windows CI: [run 51072154677](https://github.com/khushifridayagent/skydive-local/actions/runs/51072154677), completed successfully.
 - Core guard: 57 checks passed.
-- Native Windows smoke: 21 checks passed.
-- The log confirms real native windows and HWNDs in the hosted Windows runner, preview without write, one-use approval, native write with exact readback, no replay, explicit undo with original restoration, and changed-binding refusal without write.
+- Native WinForms smoke: 21 checks passed.
+- The hosted runner created the pilot's own native fixture windows, observed HWNDs, previewed without writing, applied one-use approval, verified exact native write/readback, rejected replay, and performed separately approved undo.
 
-This proves the synthetic native fixture on a hosted Windows runner at the tested commit. It does **not** prove behavior on the owner's physical laptop, microphone, other desktop applications, or arbitrary cross-app control. No desktop-wide permission or publishing action was granted.
+A later, separate cross-process synthetic fixture experiment also passed: [run 51353937555](https://github.com/khushifridayagent/skydive-local/actions/runs/51353937555). It is additional hosted fixture evidence only. It is **not** evidence that the cross-process experiment has been integrated into the native acceptance branch, and it does not authorize interaction with third-party applications.
+
+This proves synthetic fixture behavior on hosted Windows runners at the respective tested workflow commits. It does **not** prove behavior on the owner's physical laptop, microphone, other desktop applications, or arbitrary cross-app control. No desktop-wide permission or publishing action was granted.
 
 ### Remaining device and authorization gates
 - [ ] Physical Windows laptop run with the documented safe fixture.
 - [ ] Confirm intended desktop scope and obtain explicit authorization before any cross-application interaction.
 - [ ] Keep the existing preview/approval/readback/undo boundary for every separately authorized operation.
+- [ ] Integrate the cross-process fixture into the native acceptance line and validate the resulting exact head before treating it as one combined proof.
