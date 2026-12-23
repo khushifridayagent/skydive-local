@@ -135,7 +135,7 @@ The expanded log narrows the failure more precisely than the earlier summary:
 - A unique EDIT control was found and the exact initial text was observed.
 - Explicit UTF-16 `WM_SETTEXT` dispatch and exact readback passed.
 - Same-adapter direct write, restore, and the exact planned payload all passed.
-- The guarded commit returned `Uncertain` even though the diagnostic reported dispatch=true, LRESULT=1, Win32 error=0, and unchanged text/epoch.
+- The guarded commit returned `Uncertain` even though the diagnostic reported dispatch=true, LRESULT=1, Win32 error=0, and the readback text matched the expected transformed text. The epoch, however, remained at 1 instead of advancing to 2. The failure is therefore the fixture's epoch-verification contract, not evidence that the text stayed unchanged.
 
 This means the current evidence does **not** establish that the OS refused the message. It establishes that the guarded commit's observed outcome was inconsistent with the preceding direct-write probes. The test remains failed and the gate correctly refuses to treat it as success.
 
