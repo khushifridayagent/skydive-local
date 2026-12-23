@@ -153,3 +153,22 @@ The UI Automation exact-selector probe returned zero matches despite the descend
 - The first attempt to count the form-level EN_CHANGE notification did not advance the synthetic fixture epoch.
 - Follow-up commit `7fbfa0ac177a736a18f30bc10ddc51ea07984073` changes the owned test control to a dedicated WinForms TextBox subclass that increments the fixture epoch after its own WM_SETTEXT handler returns. The test continues to require exact text readback and exactly one epoch increment; production gate semantics are unchanged.
 - The workflow path filter already includes `OwnedWriteFixture.ps1`. No exact-head CI run for `7fbfa0ac177a736a18f30bc10ddc51ea07984073` was returned at this check. This is an unvalidated candidate, not a fix acceptance.
+
+
+## Cross-process write fixture accepted on hosted Windows · 2026-12-23
+
+- [Exact-head GitHub Actions run 51204868924](https://github.com/khushifridayagent/skydive-local/actions/runs/51204868924) completed successfully on hosted Windows Server 2022.
+- Code head under test: `7fbfa0ac177a736a18f30bc10ddc51ea07984073`.
+- Core guard checks: 57 passed.
+- Native WinForms smoke checks: 21 passed.
+- Separate-process accessibility checks: 15 passed.
+- Cross-process writable synthetic fixture: 50 passed.
+- The run verified native WM_SETTEXT, exact text readback, fixture epoch advancement, one-use approval, no replay, separately approved undo, stale edit/revert invalidation, wrong-process/root-handle refusal, and fail-closed timeout behavior.
+- Exact log diagnostic: `commit=Verified; dispatch=True; lresult=1; win32error=0; expectedEpoch=2; readbackEpoch=9`. The larger readback epoch is expected because the test includes preceding write/restore probes; the guard verifies the next epoch transition for its own commit.
+
+This accepts the **hosted synthetic cross-process fixture** only. It does not accept physical-device behavior, general third-party application control, continuous desktop operation, or OpenAI Skydive parity.
+
+- [x] Hosted synthetic cross-process write/readback and undo test.
+- [ ] Reconcile this 86-commit branch history into a minimal branch based on main before promotion.
+- [ ] Physical Windows laptop acceptance by the owner.
+- [ ] Separately authorized desktop functionality, with an explicit target allowlist and consent boundary.
