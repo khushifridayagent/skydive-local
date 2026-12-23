@@ -19,7 +19,7 @@
 - [ ] Physical owner Windows laptop acceptance.
 - [ ] Separate explicit scope and consent for any broader desktop functionality.
 
-## Adapter correction result
+## Adapter correction result (historical failure; superseded by the latest successful fixture run below)
 - Adapter pointer-buffer change: commit `9065918ec03d74c44c975700cd11d104dfbdefd3`.
 - Hosted Windows run: [51194436308](https://github.com/khushifridayagent/skydive-local/actions/runs/51194436308).
 - Core guard, native smoke and separate-process read steps passed; the explicit pointer probe and restore passed.
