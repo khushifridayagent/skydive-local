@@ -145,3 +145,11 @@ The UI Automation exact-selector probe returned zero matches despite the descend
 - [ ] Add a regression test for the exact mismatch before changing implementation.
 - [ ] Preserve fail-closed behavior for uncertain dispatch/readback; no automatic retry.
 - [ ] Obtain a new exact-head Windows run with successful cross-process write, exact readback and undo before promotion.
+
+
+## Follow-up fixture epoch correction attempt · 2026-12-23
+
+- [Run 51204717809](https://github.com/khushifridayagent/skydive-local/actions/runs/51204717809) completed with failure. Core guard, native smoke, and cross-process read steps passed; the new direct-write epoch assertion failed.
+- The first attempt to count the form-level EN_CHANGE notification did not advance the synthetic fixture epoch.
+- Follow-up commit `7fbfa0ac177a736a18f30bc10ddc51ea07984073` changes the owned test control to a dedicated WinForms TextBox subclass that increments the fixture epoch after its own WM_SETTEXT handler returns. The test continues to require exact text readback and exactly one epoch increment; production gate semantics are unchanged.
+- The workflow path filter already includes `OwnedWriteFixture.ps1`. No exact-head CI run for `7fbfa0ac177a736a18f30bc10ddc51ea07984073` was returned at this check. This is an unvalidated candidate, not a fix acceptance.
