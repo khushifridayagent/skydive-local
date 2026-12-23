@@ -5,6 +5,7 @@ on:
     paths:
       - 'windows-pilot/uia-lab/accept-write-fixture.txt'
       - 'windows-pilot/uia-lab/Write-OwnedFixture.ps1'
+      - 'windows-pilot/uia-lab/OwnedWriteFixture.ps1'
       - 'windows-pilot/uia-lab/Test-OwnedWriteFixture.ps1'
       - 'windows-pilot/Pilot.Core.cs'
       - 'docs/WRITE-DIAGNOSTIC-2026-12-23.md'
