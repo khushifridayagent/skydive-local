@@ -14,8 +14,10 @@
 ## Acceptance
 - [x] Isolated pointer probe changed and restored exact child text.
 - [x] Existing core guard, native smoke and separate-process read checks passed in the diagnostic run.
-- [ ] Exact-head Windows CI after adapter correction.
-- [ ] Exact cross-process write/readback, replay refusal, separately approved undo, stale-binding refusal and timeout lock all pass.
+- [x] Exact-head Windows CI for the latest fixture-observation correction: [run 51204868924](https://github.com/khushifridayagent/skydive-local/actions/runs/51204868924), commit `7fbfa0ac177a736a18f30bc10ddc51ea07984073`.
+- [x] Exact cross-process write/readback, replay refusal, separately approved undo, stale-binding refusal and timeout lock pass in the synthetic fixture (50 checks).
+- [ ] Physical owner Windows laptop acceptance.
+- [ ] Separate explicit scope and consent for any broader desktop functionality.
 
 ## Adapter correction result
 - Adapter pointer-buffer change: commit `9065918ec03d74c44c975700cd11d104dfbdefd3`.
@@ -45,3 +47,11 @@ No merge, deployment, physical-device test or external-app write is claimed.
 - The gated commit still failed. The diagnostic shows the adapter input equals the expected payload, but post-commit readback remains the original text; the gate returns `Uncertain` and locks.
 - This rules out the payload string, 500 ms timeout, and adapter P/Invoke in isolation. The remaining discrepancy is in the guarded commit/verification sequence or the observation/epoch contract.
 - No further write-path change is justified until the Gate's exact post-write observation and epoch predicate are instrumented in a separate test-only iteration.
+
+
+## Latest successful cross-process fixture run — 23 Dec 2026
+- [Windows run 51204868924](https://github.com/khushifridayagent/skydive-local/actions/runs/51204868924), exact head `7fbfa0ac177a736a18f30bc10ddc51ea07984073`, branch `lab/skydive-adapter-path-probe-20261223`.
+- The fixture's epoch tracking was corrected to observe `WM_SETTEXT` at the child TextBox's own `WndProc`, rather than relying on a parent `WM_COMMAND/EN_CHANGE` notification that was not emitted for this cross-process message path.
+- Exact logs show the same-adapter direct write, planned-payload write, guarded `Gate.Commit` write, exact readback, one-use replay refusal, separately approved undo, edit-then-revert stale approval refusal, and ambiguous-timeout gate lock all passed.
+- The final step reported 50 cross-process writable fixture checks passed.
+- This is a successful Windows-hosted synthetic fixture result. It does not establish behavior in Notepad, browsers, arbitrary applications, or the owner's physical laptop. It is not yet integrated into the main/native-acceptance branch.
