@@ -116,3 +116,32 @@ A follow-up isolated diagnostics branch adds logging for the native `SendMessage
 - [ ] Any broader desktop functionality needs explicit scope and a dedicated permission/consent boundary.
 
 The native fixture does not authorize arbitrary cross-application control. The official [Windows and Mac setup guide](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) describes OpenAI's separate Skydive product, not this local implementation.
+
+
+## Cross-process write root-cause evidence · 2026-12-23 (updated)
+
+A subsequent exact-head Windows run tested the diagnostic branch:
+
+- [GitHub Actions run 51195937037](https://github.com/khushifridayagent/skydive-local/actions/runs/51195937037)
+- Exact head: `1a652971f07d2b029307bd2ffcb32679f8209f40`
+- Core guard: 57 passed.
+- Native smoke: 21 passed.
+- Separate-process read: 15 passed.
+- Cross-process write: failed closed.
+
+The expanded log narrows the failure more precisely than the earlier summary:
+
+- The writable child was a separate process; PID and root HWND binding passed.
+- A unique EDIT control was found and the exact initial text was observed.
+- Explicit UTF-16 `WM_SETTEXT` dispatch and exact readback passed.
+- Same-adapter direct write, restore, and the exact planned payload all passed.
+- The guarded commit returned `Uncertain` even though the diagnostic reported dispatch=true, LRESULT=1, Win32 error=0, and unchanged text/epoch.
+
+This means the current evidence does **not** establish that the OS refused the message. It establishes that the guarded commit's observed outcome was inconsistent with the preceding direct-write probes. The test remains failed and the gate correctly refuses to treat it as success.
+
+The UI Automation exact-selector probe returned zero matches despite the descendant snapshot showing the actual EDIT control. This is a selector/automation-tree observation, not proof that the native HWND is invalid. Do not weaken target binding or bypass the guard to make the test pass.
+
+- [ ] Inspect the guarded commit's target snapshot and post-write observation path against the direct-write probe, using the same HWND, PID, text and epoch.
+- [ ] Add a regression test for the exact mismatch before changing implementation.
+- [ ] Preserve fail-closed behavior for uncertain dispatch/readback; no automatic retry.
+- [ ] Obtain a new exact-head Windows run with successful cross-process write, exact readback and undo before promotion.
