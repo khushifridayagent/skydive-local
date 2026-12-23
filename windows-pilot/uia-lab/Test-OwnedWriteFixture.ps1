@@ -113,12 +113,16 @@ try {
     Check ($null -ne $probeRestore -and $probeRestore.Text -ceq $initial) 'explicit UTF-16 fixture restore exact readback'
 
     $adapterProbeText = 'Synthetic note: same-adapter probe.'
+    $adapterProbeEpoch = $adapter.Observe().Stamp.Epoch
     Check ($adapter.ProbeWrite($adapterProbeText)) 'same-adapter direct write dispatch succeeds'
     $adapterProbeRead = $adapter.Observe()
     Check ($null -ne $adapterProbeRead -and $adapterProbeRead.Text -ceq $adapterProbeText) 'same-adapter direct write exact readback'
+    Check ($adapterProbeRead.Stamp.Epoch -eq ($adapterProbeEpoch + 1)) 'native EN_CHANGE advances fixture epoch after direct write'
+    $restoreEpoch = $adapterProbeRead.Stamp.Epoch
     Check ($adapter.ProbeWrite($initial)) 'same-adapter direct restore dispatch succeeds'
     $adapterProbeRestore = $adapter.Observe()
     Check ($null -ne $adapterProbeRestore -and $adapterProbeRestore.Text -ceq $initial) 'same-adapter direct restore exact readback'
+    Check ($adapterProbeRestore.Stamp.Epoch -eq ($restoreEpoch + 1)) 'native EN_CHANGE advances fixture epoch after restore'
 
     $exactPlanText = 'Synthetic note: before.'
     Check ($adapter.ProbeWrite($exactPlanText)) 'same-adapter exact planned payload dispatch succeeds'
