@@ -40,3 +40,12 @@ If first startup fails, record the precise message and do not install anything o
 - C# 5 / .NET Framework 4.8 reference-only compilation of both startup paths: **pass, no warnings or errors**. Shared manifest/launcher AST parity passed. Deliberately omitting System.Core reproduced the HashSet compilation failure. Linux launcher check: refused unsupported platform before loading WinForms.
 - Not checked: Windows PE execution, UI appearance/screenshots, physical device, real cancellation timing, external app automation, Windows DLP or cloud/model accuracy.
 - Reference API: [WinForms control handles](https://learn.microsoft.com/dotnet/api/system.windows.forms.control.handle?view=netframework-4.8.1), [WinForms event order](https://learn.microsoft.com/dotnet/framework/winforms/order-of-events-in-windows-forms), [Windows PowerShell Add-Type](https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/add-type?view=powershell-5.1).
+
+
+## Official Skydive desktop availability — 2026-12-24
+- OpenAI's [Skydive Windows and Mac guide](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) now documents the ChatGPT desktop app on Windows 10 version 2004 (build 19041) or later, including Windows 11. It says availability can depend on account/region/rollout and describes explicit screen permission, Stop, and user interruption.
+- The [official launch announcement](https://openai.com/index/meet-skydive/) records the Windows desktop-app update on 18 Dec 2026. The current help guide lists Pro 100/200/500 in supported regions and Business Premium; its holiday promotion lists eligible Plus users outside the EEA, UK and Switzerland and Business Standard seats, ending 2 Jan 2027 at 10 a.m. PT.
+- This official product capability is separate from this repository's native WinForms synthetic-fixture pilot. It does not satisfy the pilot's physical Windows checklist, and does not grant this project permission to control arbitrary apps.
+- The current pilot remains restricted to its own synthetic windows, with preview, one-use approval, exact readback, cancellation and separately approved undo. No screen capture, background service, global pointer control, external-app writes, or model-driven action was added.
+- [ ] Physical device acceptance remains blocked until the owner's Windows laptop is available.
+- [ ] Any cross-application expansion requires a separately reviewed permission model and explicit scope authorization; retain preview/approval/readback/undo for every operation.
