@@ -49,3 +49,23 @@ If first startup fails, record the precise message and do not install anything o
 - The current pilot remains restricted to its own synthetic windows, with preview, one-use approval, exact readback, cancellation and separately approved undo. No screen capture, background service, global pointer control, external-app writes, or model-driven action was added.
 - [ ] Physical device acceptance remains blocked until the owner's Windows laptop is available.
 - [ ] Any cross-application expansion requires a separately reviewed permission model and explicit scope authorization; retain preview/approval/readback/undo for every operation.
+
+
+## Hosted native Windows CI receipt — 2026-12-26 evidence refresh
+
+**Hosted native acceptance: PASS on exact commit `f9e17c2c288d49127e284f451211e8b37d024bf6`.**
+
+- Workflow run: [49792612989](https://github.com/khushifridayagent/skydive-local/actions/runs/49792612989)
+- Exact job: [153403784778](https://github.com/khushifridayagent/skydive-local/actions/runs/49792612989/job/153403784778)
+- Runner executed on Windows; PowerShell native UI fixture used STA.
+- Pure guard suite: 57 checks passed.
+- Native smoke suite: 21 checks passed.
+- Observed two native fixture windows and real HWNDs.
+- Preview performed no write; one-use approval, cancellation, fresh approval, native write and exact readback passed.
+- Replay refused; separately approved undo restored the original text.
+- Changed binding refused without writing; closed fixture became inaccessible.
+- Job conclusion: success.
+
+This closes the previously pending hosted CI gate for commit `f9e17c2c288d49127e284f451211e8b37d024bf6`. It does **not** close physical-owner-device acceptance. The 16-step checklist above still requires the owner's actual Windows session and separate evidence. Cross-application functionality remains unauthorized and unimplemented until its own permission scope is reviewed.
+
+No production or desktop actions were performed against the owner's device by this CI run.
