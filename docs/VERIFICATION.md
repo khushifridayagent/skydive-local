@@ -79,3 +79,19 @@ This proves synthetic fixture behavior on hosted Windows runners at the respecti
 - [ ] Confirm intended desktop scope and obtain explicit authorization before any cross-application interaction.
 - [ ] Keep the existing preview/approval/readback/undo boundary for every separately authorized operation.
 - [ ] Integrate the cross-process fixture into the native acceptance line and validate the resulting exact head before treating it as one combined proof.
+
+
+## Follow-up native Windows receipt — 2026-12-25
+
+- Tested commit: `3a789a7b811ee99b0d0f0a4492c2a7b44564a3c7`.
+- Hosted Windows job: [run 51649357102, job 159651159905](https://github.com/khushifridayagent/skydive-local/actions/runs/51649357102/job/159651159905).
+- The job log reports 57 core guard checks and 21 native smoke checks passed. It created two fixture windows, observed HWND handles, previewed without writing, required one-use approval, verified exact write/readback, and verified undo restoration. Changed bindings were refused without a write.
+- This is hosted-runner evidence for the tested fixture and commit only. It is not physical-laptop acceptance, authorization to control other applications, or proof of arbitrary desktop autonomy.
+- Exact-commit workflow lookup for `3a789a7b811ee99b0d0f0a4492c2a7b44564a3c7` returned no PR-event workflow run. The run/job link above is retained as the observed hosted job receipt; no stronger exact-head CI claim is made.
+- No desktop-wide permission, external application interaction, upload, or publishing was performed.
+
+### Updated acceptance status
+- [x] Hosted Windows fixture: native create, HWND observation, preview, one-use approval, exact write/readback, and undo.
+- [ ] Physical Windows laptop with the documented safe fixture.
+- [ ] Explicitly scoped user authorization before any third-party application interaction.
+- [ ] Cross-process fixture integrated into the native acceptance line and tested on the resulting exact head.
