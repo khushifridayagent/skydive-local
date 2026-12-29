@@ -44,6 +44,6 @@ The browser test opens the local `file://` entry and uses synthetic fixtures. It
 - Do not add dependencies without explaining why they are needed and how they affect offline use.
 - Update the documentation when a limitation or security boundary changes.
 
-## License status
+## License
 
-There is currently no explicit project license in this repository. Do not assume that the code may be reused, modified, or redistributed outside the permissions GitHub grants for viewing and forking public repositories. The owner must select and add a project license before the repository can be presented as clearly licensed open-source software.
+This project is licensed under the MIT License; see [LICENSE](LICENSE). Unless explicitly stated otherwise, contributions accepted into this repository are distributed under the same license. Submit only material you have the right to license under these terms. Third-party components retain their own applicable license terms.
