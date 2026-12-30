@@ -77,3 +77,7 @@ An assembled release may also include an optional `model/README.md` describing a
 - [Reproduce the tests and see what the results mean](docs/VERIFICATION.md)
 - [Security model, limitations and safe extension rules](docs/SECURITY.md)
 - [Reference product announcement](https://openai.com/index/meet-skydive/) · [OpenAI's Mac guide](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac). These describe the original product, not this project.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). Third-party components, if added, remain subject to their own license terms.
